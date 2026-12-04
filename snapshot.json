@@ -4,7 +4,7 @@
       "code": "NFPC_101",
       "title": "소화기구 및 자동소화장치의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:14+09:00",
+      "checkedAt": "2026-12-04T10:59:01+09:00",
       "error": "",
       "seq": "2100000216118",
       "noticeNo": "2022-31",
@@ -12,13 +12,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "6efc556b99fe58986958eb793a647450e0a8ad2f395efd1560426cb95210f309"
+      "sourceHash": "bc1a87cb912b8524f69378db7cc58427983d1c4200c39936c7d3731d46585a58"
     },
     "NFPC_102": {
       "code": "NFPC_102",
       "title": "옥내소화전설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:17+09:00",
+      "checkedAt": "2026-12-04T10:59:09+09:00",
       "error": "",
       "seq": "2100000273564",
       "noticeNo": "2025-25",
@@ -26,13 +26,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "75c0119638cafa4720ec93eb6b7f65c1f1f409c7349894e282367005905d202f"
+      "sourceHash": "f59c8edcc37aee1cc97794159e5f1520d5e7a609353a5a45400b623610d3fe3a"
     },
     "NFPC_103": {
       "code": "NFPC_103",
       "title": "스프링클러설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:20+09:00",
+      "checkedAt": "2026-12-04T10:59:17+09:00",
       "error": "",
       "seq": "2100000270474",
       "noticeNo": "2025-25",
@@ -40,13 +40,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "5f237f62fbbc12c4aab3d5d43bde9382da4fd0175578f0c2f9f74d132194efd0"
+      "sourceHash": "af08dd84f1e7e8809959f5d05f2dfa298a43f78446c297175079527a61277752"
     },
     "NFPC_103A": {
       "code": "NFPC_103A",
       "title": "간이스프링클러설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:23+09:00",
+      "checkedAt": "2026-12-04T10:59:30+09:00",
       "error": "",
       "seq": "2100000273566",
       "noticeNo": "2025-25",
@@ -54,13 +54,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "347ff362418418d4ae1343dd854ec418fc07d3b959e44797bb39f4b01d2ebc1b"
+      "sourceHash": "140b43f0ba2bd80ae66c5064a57eb6019d74f06fef25ca8508865ee9375ba0b7"
     },
     "NFPC_103B": {
       "code": "NFPC_103B",
       "title": "화재조기진압용 스프링클러설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:27+09:00",
+      "checkedAt": "2026-12-04T10:59:43+09:00",
       "error": "",
       "seq": "2100000269748",
       "noticeNo": "2025-25",
@@ -68,13 +68,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "7d465a411c32923578f18a1904f38bd4edc213007ddeeeb3decb5c5ecfcd07df"
+      "sourceHash": "270e5d813d5873c488504deb22ad93f6e15a9f6127c60ecbbddac99aba87566d"
     },
     "NFPC_104": {
       "code": "NFPC_104",
       "title": "물분무소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:30+09:00",
+      "checkedAt": "2026-12-04T10:59:51+09:00",
       "error": "",
       "seq": "2100000273568",
       "noticeNo": "2025-25",
@@ -82,13 +82,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "14da09f86c9fa17fdf770f094c30d375c4d4566c9d7a165b1ea1206c345dc8b2"
+      "sourceHash": "713eab686f8bb57e56b5a2a63dd1e6a442a1817997c080591be34414068fcdf9"
     },
     "NFPC_104A": {
       "code": "NFPC_104A",
       "title": "미분무소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:33+09:00",
+      "checkedAt": "2026-12-04T11:00:04+09:00",
       "error": "",
       "seq": "2100000269752",
       "noticeNo": "2025-25",
@@ -96,13 +96,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "a0261ec8c6160f9ff9b1eda9ff6f17da63e09ed9c1474a2759cea9f071d4657a"
+      "sourceHash": "7059145e38f908eff1bf9f67beab150574b6e5f3d94da889dfc0ce79b30afaeb"
     },
     "NFPC_105": {
       "code": "NFPC_105",
       "title": "포소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:36+09:00",
+      "checkedAt": "2026-12-04T11:00:13+09:00",
       "error": "",
       "seq": "2100000273596",
       "noticeNo": "2025-25",
@@ -110,13 +110,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "3303bfbb1768e6b54c1393f9ea6258b54f19983925f27521c98131ae5e31fd67"
+      "sourceHash": "717e10b574d947bc7243af58044f8a48aa8eaca5a65bee423644f9fe8fc707e1"
     },
     "NFPC_106": {
       "code": "NFPC_106",
       "title": "이산화탄소소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:39+09:00",
+      "checkedAt": "2026-12-04T11:00:23+09:00",
       "error": "",
       "seq": "2100000243626",
       "noticeNo": "2024-33",
@@ -124,13 +124,13 @@
       "effectiveDate": "2024.08.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "de276bed992534c325bb114d815c63e3123fc068401225c08d5b67b6d1e88599"
+      "sourceHash": "d6d9ce58a65d953d383d9936a152bb231b8eb3d2286420e6b74711463766f784"
     },
     "NFPC_107": {
       "code": "NFPC_107",
       "title": "할론소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:42+09:00",
+      "checkedAt": "2026-12-04T11:00:36+09:00",
       "error": "",
       "seq": "2100000218508",
       "noticeNo": "2023-3",
@@ -138,13 +138,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "017662ccc03270554e5aad6a756414a7b220a778a9641fe13f070e9e37409848"
+      "sourceHash": "46fef844b96835496966c7e4b80b0cb9df795a166d7640acba10a990a28e5191"
     },
     "NFPC_107A": {
       "code": "NFPC_107A",
       "title": "할로겐화합물 및 불활성기체소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:46+09:00",
+      "checkedAt": "2026-12-04T11:00:43+09:00",
       "error": "",
       "seq": "2100000243628",
       "noticeNo": "2024-34",
@@ -152,13 +152,13 @@
       "effectiveDate": "2024.08.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "5c03661592df87be12aba9538498ed14e7c7c10397d13b201a4a5f5a536f3466"
+      "sourceHash": "fc261643001cbf4c846ab8e10c1c46fa40fa89551c5d2709834b1bf7bf350e9a"
     },
     "NFPC_108": {
       "code": "NFPC_108",
       "title": "분말소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:49+09:00",
+      "checkedAt": "2026-12-04T11:00:51+09:00",
       "error": "",
       "seq": "2100000278572",
       "noticeNo": "2026-15",
@@ -166,13 +166,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "18abc1b52648ee00a40631a9e88c2e16b1f80c15c737566a2a3fb1f3235f8587"
+      "sourceHash": "43df92dd46491216291820f088c193c7a2e8902290f81bd71deb1ac1a984d594"
     },
     "NFPC_109": {
       "code": "NFPC_109",
       "title": "옥외소화전설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:52+09:00",
+      "checkedAt": "2026-12-04T11:00:59+09:00",
       "error": "",
       "seq": "2100000273562",
       "noticeNo": "2025-28",
@@ -180,13 +180,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "71666ca2e353db6169aa70d911977cb41cf93565a5931cb2f02997835d132c59"
+      "sourceHash": "a8f17629483485a29f7a153f4ca89f3996abb5005103d8f0df8514dd59d835b8"
     },
     "NFPC_110": {
       "code": "NFPC_110",
       "title": "고체에어로졸소화설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:55+09:00",
+      "checkedAt": "2026-12-04T11:01:07+09:00",
       "error": "",
       "seq": "2100000278538",
       "noticeNo": "2026-12",
@@ -194,13 +194,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "08d8197eedf44dfc70fdc209f2204b4e5bef772490dfa2b42d60cb60977f1f05"
+      "sourceHash": "1a610d346c50e359f69b24a7fb6cdd65baff61751e45bccd06cc8335aa6cda1e"
     },
     "NFPC_201": {
       "code": "NFPC_201",
       "title": "비상경보설비 및 단독경보형감지기의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:42:58+09:00",
+      "checkedAt": "2026-12-04T11:01:14+09:00",
       "error": "",
       "seq": "2100000278574",
       "noticeNo": "2026-16",
@@ -208,13 +208,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "f436d4b2de366542a1ab75537f7e1e0e84a64c73cb6c433c7d1ae4e5daf97170"
+      "sourceHash": "ec51ba0dc4b24bc39096133e236641f7f805f249e63931671081401fb4177944"
     },
     "NFPC_202": {
       "code": "NFPC_202",
       "title": "비상방송설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:02+09:00",
+      "checkedAt": "2026-12-04T11:01:34+09:00",
       "error": "",
       "seq": "2100000219011",
       "noticeNo": "2023-7",
@@ -222,13 +222,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "5aee1e189e604acc9b53c7fc58cc0dfdafaecbe3d449f95e66beff95544a727a"
+      "sourceHash": "61b6aff2587618e777faf83747e606ceacb29a0e1964975f4cd6cb4fc6a2ca0f"
     },
     "NFPC_203": {
       "code": "NFPC_203",
       "title": "자동화재탐지설비 및 시각경보장치의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:05+09:00",
+      "checkedAt": "2026-12-04T11:01:42+09:00",
       "error": "",
       "seq": "2100000269850",
       "noticeNo": "2025-26",
@@ -236,13 +236,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "c4a44740a9fedf3737a086be6fe232f19b4199e13bf6dc37c9e6815807564685"
+      "sourceHash": "47d01aaf36b6fd33212592bbe4f0c04ea691ea0659d1b08d2b09a9dfb6290362"
     },
     "NFPC_204": {
       "code": "NFPC_204",
       "title": "자동화재속보설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:08+09:00",
+      "checkedAt": "2026-12-04T11:01:49+09:00",
       "error": "",
       "seq": "2100000216129",
       "noticeNo": "2022-48",
@@ -250,13 +250,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "0f82c80e90dd4f373160f64e9f4ac9a3e1233c8e1c9018a7f5403fdf46a157f2"
+      "sourceHash": "e2a762cad23cb1f4e3db64b92dad81c69ad95a0150f0f8eb3d0af9466667e209"
     },
     "NFPC_205": {
       "code": "NFPC_205",
       "title": "누전경보기의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:11+09:00",
+      "checkedAt": "2026-12-04T11:01:57+09:00",
       "error": "",
       "seq": "2100000278570",
       "noticeNo": "2026-13",
@@ -264,13 +264,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "3c85a15ddf624aecffb7c5f0a673166dd4d3b0d92febb966581931cf2c8bd0c3"
+      "sourceHash": "3317c0606a80cca007500ceb42dd7aeabbc2b971f053d1b580f49bb590f90cc3"
     },
     "NFPC_206": {
       "code": "NFPC_206",
       "title": "가스누설경보기의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:14+09:00",
+      "checkedAt": "2026-12-04T11:02:03+09:00",
       "error": "",
       "seq": "2100000216098",
       "noticeNo": "2022-50",
@@ -278,13 +278,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "2f53bada2b8b7ac43adec71c982c89122e69c797047cc2b524b0ead02b8d9fba"
+      "sourceHash": "75deedd50e88e3e1ea597afb02d71c334491fe6a9cfa1fb50bcdcc0cc3bd0e13"
     },
     "NFPC_207": {
       "code": "NFPC_207",
       "title": "화재알림설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:17+09:00",
+      "checkedAt": "2026-12-04T11:02:10+09:00",
       "error": "",
       "seq": "2100000232170",
       "noticeNo": "2023-48",
@@ -292,13 +292,13 @@
       "effectiveDate": "2023.12.07",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "a6a137f2d8ecd70ebdbae9a4261c5eb66f95118e8fe43330dc69f6f67d009040"
+      "sourceHash": "2dd5f5dbe559901c48981a8d23e49fee5636e797154708799d05c162da839734"
     },
     "NFPC_301": {
       "code": "NFPC_301",
       "title": "피난기구의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:21+09:00",
+      "checkedAt": "2026-12-04T11:02:18+09:00",
       "error": "",
       "seq": "2100000269698",
       "noticeNo": "2025-27",
@@ -306,13 +306,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "729cd985e23899b271146517990623de2bdcbcf5c423ed7d1642481fe2055938"
+      "sourceHash": "8d526052f63945ec976446e3a1c4a20892455832278f17678080552cded8a633"
     },
     "NFPC_302": {
       "code": "NFPC_302",
       "title": "인명구조기구의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:24+09:00",
+      "checkedAt": "2026-12-04T11:02:41+09:00",
       "error": "",
       "seq": "2100000264984",
       "noticeNo": "2025-16",
@@ -320,13 +320,13 @@
       "effectiveDate": "2025.12.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "5e7428f9eb85815d975c401c5d1b056cb9956ce296d2483915705506c962faec"
+      "sourceHash": "65e1d96da06ae5d2c947c9145b6ce4e7a8a40df7dfd6514d7534f090d9fccfab"
     },
     "NFPC_303": {
       "code": "NFPC_303",
       "title": "유도등 및 유도표지의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:27+09:00",
+      "checkedAt": "2026-12-04T11:02:48+09:00",
       "error": "",
       "seq": "2100000230278",
       "noticeNo": "2023-40",
@@ -334,13 +334,13 @@
       "effectiveDate": "2024.01.01",
       "revisionType": "타법개정",
       "htmlUrl": "",
-      "sourceHash": "8de0d174b736dcfac55cf01e9c502d854602254e5ca74edd3bf302e21fe94c42"
+      "sourceHash": "3283a78e3a11e8111f3775b2e71412539d4e88b4891b8e809c41a40d31446d9b"
     },
     "NFPC_304": {
       "code": "NFPC_304",
       "title": "비상조명등의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:30+09:00",
+      "checkedAt": "2026-12-04T11:02:56+09:00",
       "error": "",
       "seq": "2100000278586",
       "noticeNo": "2026-17",
@@ -348,13 +348,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "34746e0eff886217f2402286ee8e70ae9d7de32ccc003d21a0e7b3cdb7e3c117"
+      "sourceHash": "8106d0f69f7a1269b0fc2e55c1b889b1e08747b860b4c020aa39137eeb6a0088"
     },
     "NFPC_401": {
       "code": "NFPC_401",
       "title": "상수도소화용수설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:33+09:00",
+      "checkedAt": "2026-12-04T11:03:08+09:00",
       "error": "",
       "seq": "2100000286984",
       "noticeNo": "2026-32",
@@ -362,13 +362,13 @@
       "effectiveDate": "2026.10.07",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "065e7236ca3425a77ad46f0b434e695e7ac85cf2c54a8b1cdf2dbeebd76ab929"
+      "sourceHash": "e9b31e5c0e2be96c547e881fe69ff830182cd1adf3c774cd3f042ad95128336e"
     },
     "NFPC_402": {
       "code": "NFPC_402",
       "title": "소화수조 및 저수조의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:37+09:00",
+      "checkedAt": "2026-12-04T11:03:15+09:00",
       "error": "",
       "seq": "2100000278592",
       "noticeNo": "2026-22",
@@ -376,13 +376,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "d002fb36876c2f8370009a5ea1c118a1a1faa4b765462c50a1667adacf8bb93e"
+      "sourceHash": "47177d43bd861bacf5dbb62f6df7eeaf348af676c4ea165f7633783be2046257"
     },
     "NFPC_501": {
       "code": "NFPC_501",
       "title": "제연설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:40+09:00",
+      "checkedAt": "2026-12-04T11:03:22+09:00",
       "error": "",
       "seq": "2100000246734",
       "noticeNo": "2024-48",
@@ -390,13 +390,13 @@
       "effectiveDate": "2024.10.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "06e9d5053f6f29500002cc77a8400cae4908f18bf75d1aec67b9996e7b059121"
+      "sourceHash": "38829bcd6c817bb0bb3a90d09f55240aee0865a3281f21e5ce53f162bc07e5e5"
     },
     "NFPC_501A": {
       "code": "NFPC_501A",
       "title": "특별피난계단의 계단실 및 부속실 제연설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:43+09:00",
+      "checkedAt": "2026-12-04T11:03:29+09:00",
       "error": "",
       "seq": "2100000253152",
       "noticeNo": "2024-5",
@@ -404,13 +404,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "ab800ba7ffbcaf27f79ab0ff30237762629dcc30468b59349804cbb575481607"
+      "sourceHash": "8b0d6793898775f4dd85f67e0e47b8a330852d5ea3271bac24ce2c89c8416d34"
     },
     "NFPC_502": {
       "code": "NFPC_502",
       "title": "연결송수관설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:46+09:00",
+      "checkedAt": "2026-12-04T11:03:41+09:00",
       "error": "",
       "seq": "2100000240188",
       "noticeNo": "2024-19",
@@ -418,13 +418,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "373b03c4f16d651aefe5c0277117fd02211b5d21802a3f701b9f2fb45b881d5c"
+      "sourceHash": "f1f44ada1f7c65afd478d3eb006eb796aaef7093883aacf68b927e6c353b543d"
     },
     "NFPC_503": {
       "code": "NFPC_503",
       "title": "연결살수설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:49+09:00",
+      "checkedAt": "2026-12-04T11:03:48+09:00",
       "error": "",
       "seq": "2100000278594",
       "noticeNo": "2026-24",
@@ -432,13 +432,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "f3df097e71f7774160e8d5a518b4210030a64ddb1d9580a6c6bbe80f4db18115"
+      "sourceHash": "3e469164e831af9d8b8aa0cd00d73871af6966d07e4dc91943404f324a6aca27"
     },
     "NFPC_504": {
       "code": "NFPC_504",
       "title": "비상콘센트설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:52+09:00",
+      "checkedAt": "2026-12-04T11:03:55+09:00",
       "error": "",
       "seq": "2100000278588",
       "noticeNo": "2026-18",
@@ -446,13 +446,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "95e00554466ade61bbf4a2353ae5412e08be14e02e0f9b1dac131da3285ef8b0"
+      "sourceHash": "73eee7b402bd1b2f475f5e6054043bc201f4f70445c8a7c03a0972250ff80277"
     },
     "NFPC_505": {
       "code": "NFPC_505",
       "title": "무선통신보조설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:55+09:00",
+      "checkedAt": "2026-12-04T11:04:03+09:00",
       "error": "",
       "seq": "2100000278542",
       "noticeNo": "2026-14",
@@ -460,13 +460,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "1dd5a6c9f3f1128781179eec1cd005f6f36c29dc0a5450ee034c465f6e607024"
+      "sourceHash": "1d4c4f4c926d71e87d182da5cedb1ee462598d7d2a31fe0fb5005601b1e02db3"
     },
     "NFPC_602": {
       "code": "NFPC_602",
       "title": "소방시설용 비상전원수전설비의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:43:58+09:00",
+      "checkedAt": "2026-12-04T11:04:15+09:00",
       "error": "",
       "seq": "2100000278578",
       "noticeNo": "2026-21",
@@ -474,13 +474,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "0a488eb31f400e13352f9d5c9b4aef4d7e69836a888d74267bb05a131b595eb9"
+      "sourceHash": "06fb67d955e0dcf025195c87cea07fccd05eb1d1b0d11918350ccbd9332e574b"
     },
     "NFPC_603": {
       "code": "NFPC_603",
       "title": "도로터널의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:02+09:00",
+      "checkedAt": "2026-12-04T11:04:23+09:00",
       "error": "",
       "seq": "2100000253184",
       "noticeNo": "2022-64",
@@ -488,13 +488,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "3584fa22fcd78fcd7a908721e7221dc349e935cdcb35cf6ec013c6fa9451a12d"
+      "sourceHash": "6ae14aa375e2cbfaec58ae811c0b8c5d48bd65c67ced704a55c4bf922e9fe7d6"
     },
     "NFPC_604": {
       "code": "NFPC_604",
       "title": "고층건축물의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:05+09:00",
+      "checkedAt": "2026-12-04T11:04:31+09:00",
       "error": "",
       "seq": "2100000216101",
       "noticeNo": "2022-65",
@@ -502,13 +502,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "263baf207680422f398e8ef9bf1bbfa51962287e6dc1fad14aa56a36cd4cd807"
+      "sourceHash": "5e3a621ea6f15283557d3e04547005b2e44fa8540790f599a7fb57dbfb703d87"
     },
     "NFPC_605": {
       "code": "NFPC_605",
       "title": "지하구의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:08+09:00",
+      "checkedAt": "2026-12-04T11:04:39+09:00",
       "error": "",
       "seq": "2100000253154",
       "noticeNo": "2022-66",
@@ -516,13 +516,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "500637a11a40d53a41a5112ef9722566d9e6974be237a8350deb252cb82efaf1"
+      "sourceHash": "3e69be8f1377690730b92654947f47b5db4ca02a09f15428816ca978915df0ae"
     },
     "NFPC_606": {
       "code": "NFPC_606",
       "title": "건설현장의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:11+09:00",
+      "checkedAt": "2026-12-04T11:04:51+09:00",
       "error": "",
       "seq": "2100000225266",
       "noticeNo": "2023-23",
@@ -530,13 +530,13 @@
       "effectiveDate": "2023.07.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "d8376964dc8afd5454332fc7bda45076d6b757e177c15d61c99de4d97b8b1fed"
+      "sourceHash": "57ff6a31e55bc63861ffbe9602ad9376a78cb4a55e6f1260e3e94a71e5424d3d"
     },
     "NFPC_607": {
       "code": "NFPC_607",
       "title": "전기저장시설의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:14+09:00",
+      "checkedAt": "2026-12-04T11:05:08+09:00",
       "error": "",
       "seq": "2100000278596",
       "noticeNo": "2026-25",
@@ -544,13 +544,13 @@
       "effectiveDate": "2026.05.04",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "86f56f661c731f17f10f3d8f329287fca9b48dc166679b5dee34b7a16b772df6"
+      "sourceHash": "0ad2f5b661968abc997a05fd8e474ccbf92445bc21e742b3518b193a883cc6f9"
     },
     "NFPC_608": {
       "code": "NFPC_608",
       "title": "공동주택의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:18+09:00",
+      "checkedAt": "2026-12-04T11:05:25+09:00",
       "error": "",
       "seq": "2100000230242",
       "noticeNo": "2023-40",
@@ -558,13 +558,13 @@
       "effectiveDate": "2024.01.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "c31634cb047ad4b31154a68520de25f9d0aa543eadf0a43681b41a0c9e72ec47"
+      "sourceHash": "6c85dbbe7b27d9b3791832d86a2446c0befe0f847b3c0365f9107e1a370a7568"
     },
     "NFPC_609": {
       "code": "NFPC_609",
       "title": "창고시설의 화재안전성능기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:21+09:00",
+      "checkedAt": "2026-12-04T11:05:36+09:00",
       "error": "",
       "seq": "2100000229924",
       "noticeNo": "2023-39",
@@ -572,7 +572,7 @@
       "effectiveDate": "2024.01.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "1008d44e7f3f1ce5c9201324b8fbdb76ec1004ed32236a213d94515744abb58f"
+      "sourceHash": "638b1526fcab71aa693bf14abcc8c8bd8bdf016b971927614752b21dab151889"
     }
   },
   "nftc": {
@@ -580,7 +580,7 @@
       "code": "NFTC_101",
       "title": "소화기구 및 자동소화장치의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:24+09:00",
+      "checkedAt": "2026-12-04T11:05:48+09:00",
       "error": "",
       "seq": "2100000244810",
       "noticeNo": "2024-48",
@@ -588,13 +588,13 @@
       "effectiveDate": "2024.07.25",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "82e6eba12555510d787f1e773950ab7754e53d84396e172a48fd5514e41df282"
+      "sourceHash": "0ce478bcfec502db894f2fd80e37df52a52362276e8a1c2f2b2d7f11dfa3d03c"
     },
     "NFTC_102": {
       "code": "NFTC_102",
       "title": "옥내소화전설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:27+09:00",
+      "checkedAt": "2026-12-04T11:06:01+09:00",
       "error": "",
       "seq": "2100000281772",
       "noticeNo": "2026-34",
@@ -602,13 +602,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "4a4c29d00f8bec1b3530ad4c3e872a6bc578fce4e45e68ca3fd16b45b615d199"
+      "sourceHash": "1473779d6c01aab43c2041556aff793be38bbb351e2baa04bab20518b6a5c773"
     },
     "NFTC_103": {
       "code": "NFTC_103",
       "title": "스프링클러설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:30+09:00",
+      "checkedAt": "2026-12-04T11:06:13+09:00",
       "error": "",
       "seq": "2100000250560",
       "noticeNo": "2024-58",
@@ -616,13 +616,13 @@
       "effectiveDate": "2024.12.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "c91773d1be9866e323c17470e72498cf9d5d7c45a6ee58ac896b05d9a6dcb807"
+      "sourceHash": "4a416465f3b24b3413af80b9c12d5d7c397b8b5197099e4a2179c7cfeb5f3322"
     },
     "NFTC_103A": {
       "code": "NFTC_103A",
       "title": "간이스프링클러설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:33+09:00",
+      "checkedAt": "2026-12-04T11:06:27+09:00",
       "error": "",
       "seq": "2100000250560",
       "noticeNo": "2024-58",
@@ -630,13 +630,13 @@
       "effectiveDate": "2024.12.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "c91773d1be9866e323c17470e72498cf9d5d7c45a6ee58ac896b05d9a6dcb807"
+      "sourceHash": "4a416465f3b24b3413af80b9c12d5d7c397b8b5197099e4a2179c7cfeb5f3322"
     },
     "NFTC_103B": {
       "code": "NFTC_103B",
       "title": "화재조기진압용 스프링클러설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:36+09:00",
+      "checkedAt": "2026-12-04T11:06:42+09:00",
       "error": "",
       "seq": "2100000250562",
       "noticeNo": "2024-35",
@@ -644,13 +644,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "dbea5511bfe6404e909b09e2feff39bcc4978e2a3b81b0c17adfa48bcfff2d8c"
+      "sourceHash": "17db2b4fd80c5627a3659ab6e2bdc8bf20dda061096aabfc59ec7101abd8d5a3"
     },
     "NFTC_104": {
       "code": "NFTC_104",
       "title": "물분무소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:40+09:00",
+      "checkedAt": "2026-12-04T11:06:55+09:00",
       "error": "",
       "seq": "2100000243374",
       "noticeNo": "2024-36",
@@ -658,13 +658,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "c383744bda7236aac1f7ea7f1d9120c884647b15f493ec7105b4414dcbc1906c"
+      "sourceHash": "98980d23970018e85b9b55c31b6760520b551875822a18d056ada1e6b234bb65"
     },
     "NFTC_104A": {
       "code": "NFTC_104A",
       "title": "미분무소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:43+09:00",
+      "checkedAt": "2026-12-04T11:07:02+09:00",
       "error": "",
       "seq": "2100000216251",
       "noticeNo": "2022-214",
@@ -672,13 +672,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "65847c3bfa0b76646ad28af07f07c2efcc555f5a2467d769b4644f32c25c6d1e"
+      "sourceHash": "c648c135b09e8448483ac75a1b620272d5fab22384c7d5f9ee7cec765ca1f19e"
     },
     "NFTC_105": {
       "code": "NFTC_105",
       "title": "포소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:46+09:00",
+      "checkedAt": "2026-12-04T11:07:15+09:00",
       "error": "",
       "seq": "2100000243376",
       "noticeNo": "2024-37",
@@ -686,13 +686,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "0fc2b9d12cc360c2b1f4efd90bfb2f5e95714c7d5e3fcd94ca57c6515ae6e20e"
+      "sourceHash": "a110b634ac3f35c7cfa6ba6bc3c6686c57c53a15852eb69486e8649b1e1ee1ac"
     },
     "NFTC_106": {
       "code": "NFTC_106",
       "title": "이산화탄소소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:49+09:00",
+      "checkedAt": "2026-12-04T11:07:22+09:00",
       "error": "",
       "seq": "2100000243916",
       "noticeNo": "2024-46",
@@ -700,13 +700,13 @@
       "effectiveDate": "2024.08.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "299e4441a2937106b5db97dccfeea1e1218507e9b09766a0dc6d2f162673c756"
+      "sourceHash": "537fe26d642606dad74a29bba1d43f8c9b865cef8696d5e61aa8541350951d99"
     },
     "NFTC_107": {
       "code": "NFTC_107",
       "title": "할론소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:52+09:00",
+      "checkedAt": "2026-12-04T11:07:30+09:00",
       "error": "",
       "seq": "2100000250566",
       "noticeNo": "2023-2",
@@ -714,13 +714,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "2c984a23980dcc6c2e1154c14abef826171253cecde0bde099e11f558afd9443"
+      "sourceHash": "6e60dfbc77c7c5cb666e0792ca12823ef9207aabcef447de07b509dc5e4258f0"
     },
     "NFTC_107A": {
       "code": "NFTC_107A",
       "title": "할로겐화합물 및 불활성기체소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:55+09:00",
+      "checkedAt": "2026-12-04T11:07:43+09:00",
       "error": "",
       "seq": "2100000243888",
       "noticeNo": "2024-47",
@@ -728,13 +728,13 @@
       "effectiveDate": "2024.08.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "0e51153ec2362b3f1f81b10273c02cc1f5def93470ff06eae0306f71151eccf7"
+      "sourceHash": "1cabbfcce06a82bf1e2021db5ad0fcb7e1603335ee4c33d262264881f1a276c3"
     },
     "NFTC_108": {
       "code": "NFTC_108",
       "title": "분말소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:44:59+09:00",
+      "checkedAt": "2026-12-04T11:08:00+09:00",
       "error": "",
       "seq": "2100000250568",
       "noticeNo": "2023-3",
@@ -742,13 +742,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "59b7d8058563d9303dcbdb2135282d305968b8ea41b74179279ec58b3b90d8ec"
+      "sourceHash": "2e643aa0f5a0e278976b0f65fa6d0c16da49e6a1a8ea96f244567e8f8306e44a"
     },
     "NFTC_109": {
       "code": "NFTC_109",
       "title": "옥외소화전설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:02+09:00",
+      "checkedAt": "2026-12-04T11:08:12+09:00",
       "error": "",
       "seq": "2100000275088",
       "noticeNo": "2026-9",
@@ -756,13 +756,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "3ef2c3c3232b7a5db78126e665b77c5342a48acf3df3ff007ca28c02c1899f2b"
+      "sourceHash": "d14840e223170a7d76b8994cf32a937f7b9d7dc51133b2409f7317238522de69"
     },
     "NFTC_110": {
       "code": "NFTC_110",
       "title": "고체에어로졸소화설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:05+09:00",
+      "checkedAt": "2026-12-04T11:08:25+09:00",
       "error": "",
       "seq": "2100000216258",
       "noticeNo": "2022-221",
@@ -770,13 +770,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "4e42bd88c7006e8d14b9e58ba2178e3960d929686f9a2c54e9fb850ae37e94a0"
+      "sourceHash": "1780e9a354ad7c72ae2b222d6f815301c08ac398cd88ac5effb645758d9ca039"
     },
     "NFTC_201": {
       "code": "NFTC_201",
       "title": "비상경보설비 및 단독경보형감지기의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:08+09:00",
+      "checkedAt": "2026-12-04T11:08:37+09:00",
       "error": "",
       "seq": "2100000216259",
       "noticeNo": "2022-222",
@@ -784,13 +784,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "9507233200bd18faa2d7e8908f15f4d81f6739753cac3b2ea13500da41a0f7dc"
+      "sourceHash": "48c17eead24bc285af038cc189da2a0dd0386043514125edae569caf448528b4"
     },
     "NFTC_202": {
       "code": "NFTC_202",
       "title": "비상방송설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:11+09:00",
+      "checkedAt": "2026-12-04T11:08:49+09:00",
       "error": "",
       "seq": "2100000219020",
       "noticeNo": "2023-4",
@@ -798,13 +798,13 @@
       "effectiveDate": "2023.02.10",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "192750007347629662e7285623b7e9f516eac3cc57e2a314e280d1ebc4ad1dd4"
+      "sourceHash": "fd2e248ab6cd5667510c540f9a465c44c9c85fb95962b9af9aefc157f656c3f7"
     },
     "NFTC_203": {
       "code": "NFTC_203",
       "title": "자동화재탐지설비 및 시각경보장치의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:15+09:00",
+      "checkedAt": "2026-12-04T11:09:12+09:00",
       "error": "",
       "seq": "2100000275086",
       "noticeNo": "2026-10",
@@ -812,13 +812,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "32ecb04130bd4d868f50a6d0c3b4304906cd880529c4344113b4f6ec5b213807"
+      "sourceHash": "9bb1f87d218f17fdb93964282ddc15fdded6c437762db78dfd6c0b9986bd1df5"
     },
     "NFTC_204": {
       "code": "NFTC_204",
       "title": "자동화재속보설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:18+09:00",
+      "checkedAt": "2026-12-04T11:09:29+09:00",
       "error": "",
       "seq": "2100000216262",
       "noticeNo": "2022-225",
@@ -826,13 +826,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "0de207eba8ad6b6f37fded3ea08072697aae7f4286efbaf72fce8f0920ae5ea4"
+      "sourceHash": "ed48614684ef184cde091ec7e41e5bfea8d7de85074ae690b66b93e3fbf6cd09"
     },
     "NFTC_205": {
       "code": "NFTC_205",
       "title": "누전경보기의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:21+09:00",
+      "checkedAt": "2026-12-04T11:09:46+09:00",
       "error": "",
       "seq": "2100000216263",
       "noticeNo": "2022-226",
@@ -840,13 +840,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "da87a4bf97386a04a787486d367f0dc23da5f9960850bbc088817eb64d21973d"
+      "sourceHash": "882140da559855328fda0b6244cb3aab2ddfc9d9ee88b340f3e26372df30fd6a"
     },
     "NFTC_206": {
       "code": "NFTC_206",
       "title": "가스누설경보기의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:24+09:00",
+      "checkedAt": "2026-12-04T11:09:54+09:00",
       "error": "",
       "seq": "2100000216264",
       "noticeNo": "2022-227",
@@ -854,13 +854,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "b12015f01acf756f4f6dffbb436dd795f1f92303728588a2aec503008bde09d4"
+      "sourceHash": "8c8cad84d2d9e19ce36f91dd3d538c5683b6f955592be16afc5e031bc42f902f"
     },
     "NFTC_207": {
       "code": "NFTC_207",
       "title": "화재알림설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:27+09:00",
+      "checkedAt": "2026-12-04T11:10:05+09:00",
       "error": "",
       "seq": "2100000232516",
       "noticeNo": "2023-43",
@@ -868,13 +868,13 @@
       "effectiveDate": "2023.12.12",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "b07d98f5c84c2800f6fa73d9ba2ef24c90650fd80f8e91300932b105b8b67abf"
+      "sourceHash": "709b69b1e2bd8c6dba20a3512ebb5a39c3e9a8b175ecf17d73ca6618dca75d49"
     },
     "NFTC_301": {
       "code": "NFTC_301",
       "title": "피난기구의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:30+09:00",
+      "checkedAt": "2026-12-04T11:10:13+09:00",
       "error": "",
       "seq": "2100000275090",
       "noticeNo": "2026-11",
@@ -882,13 +882,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "f7c7af8f38e11ddd6b8e410e167456b65f3d00fe0bf18eb85438058e808eee3e"
+      "sourceHash": "05a0618adc3d30cc29f91e34a7a764c4d6bbbe88aab7755bf46b895c3559eb31"
     },
     "NFTC_302": {
       "code": "NFTC_302",
       "title": "인명구조기구의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:34+09:00",
+      "checkedAt": "2026-12-04T11:10:25+09:00",
       "error": "",
       "seq": "2100000275092",
       "noticeNo": "2026-12",
@@ -896,13 +896,13 @@
       "effectiveDate": "2026.03.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "37526ee3abd45d398b2656e1bf9405c23cbb287c09f29ddbf559b67a58643d54"
+      "sourceHash": "ca9d32277f4d01b47951ab9c62db2f84a9b62fbe8b326ea1b6a93b8f7de6c45f"
     },
     "NFTC_303": {
       "code": "NFTC_303",
       "title": "유도등 및 유도표지의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:37+09:00",
+      "checkedAt": "2026-12-04T11:10:37+09:00",
       "error": "",
       "seq": "2100000243378",
       "noticeNo": "2024-38",
@@ -910,13 +910,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "f7bd879a9f899ee2110ae09de918e12f85925c10720d2d34c7f8e1b73fb67118"
+      "sourceHash": "b02c54b2ac3dbb509514f65c04f100e22eee182404cfe52be4e34af365852d3c"
     },
     "NFTC_304": {
       "code": "NFTC_304",
       "title": "비상조명등의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:40+09:00",
+      "checkedAt": "2026-12-04T11:10:49+09:00",
       "error": "",
       "seq": "2100000216268",
       "noticeNo": "2022-231",
@@ -924,13 +924,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "2ff1cfc9938bf184a25fbba33daf4789bbe7e83d4dd7fa548e03c75bc3befc3d"
+      "sourceHash": "141b5efd3282868453007855526c8feaffd979b46abd2f335c5192477540324b"
     },
     "NFTC_401": {
       "code": "NFTC_401",
       "title": "상수도소화용수설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:43+09:00",
+      "checkedAt": "2026-12-04T11:11:05+09:00",
       "error": "",
       "seq": "2100000286790",
       "noticeNo": "2026-50",
@@ -938,13 +938,13 @@
       "effectiveDate": "2026.10.07",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "30c1043cf8c5c327f4d244b383e4cfd1b6f0d799e2cfdcc6d426798a7eede0af"
+      "sourceHash": "1b49f0cf6ad7218a04b2065cbd9c8e6535a1a60f8a1983cfa7704bf39bd693b5"
     },
     "NFTC_402": {
       "code": "NFTC_402",
       "title": "소화수조 및 저수조의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:46+09:00",
+      "checkedAt": "2026-12-04T11:11:12+09:00",
       "error": "",
       "seq": "2100000216270",
       "noticeNo": "2022-233",
@@ -952,13 +952,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "fabdae37abb047a5199b0f41d8a20751c3a78390b483b15e231fbf59764fcbde"
+      "sourceHash": "a72479be84bdda24824fb6a92dc52eda9e7b8359031958208c6c2f232760f286"
     },
     "NFTC_501": {
       "code": "NFTC_501",
       "title": "제연설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:49+09:00",
+      "checkedAt": "2026-12-04T11:11:24+09:00",
       "error": "",
       "seq": "2100000247562",
       "noticeNo": "2024-52",
@@ -966,13 +966,13 @@
       "effectiveDate": "2024.10.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "6cf2a8b62904e1182359db67865d9d9c17075c623f935e70f3a712c60adc2796"
+      "sourceHash": "2fb910576de5ccb54050fe73f8af17abb9f9c79675e947df7019f6a790495fcb"
     },
     "NFTC_501A": {
       "code": "NFTC_501A",
       "title": "특별피난계단의 계단실 및 부속실 제연설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:53+09:00",
+      "checkedAt": "2026-12-04T11:11:31+09:00",
       "error": "",
       "seq": "2100000281774",
       "noticeNo": "2026-36",
@@ -980,13 +980,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "7351e8faa3b713ce2a8c50022b6eefdbe74050d25164245b8c01b7781b096506"
+      "sourceHash": "e7177086beb987934c5152a88cbd3863bd250708995291a23aa0080dec7ef1e7"
     },
     "NFTC_502": {
       "code": "NFTC_502",
       "title": "연결송수관설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:56+09:00",
+      "checkedAt": "2026-12-04T11:11:44+09:00",
       "error": "",
       "seq": "2100000281812",
       "noticeNo": "2026-37",
@@ -994,13 +994,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "5a4b86e774f14497b559b26183fa928f5fdc742e0808c94e167b9c4a45088897"
+      "sourceHash": "93ab5700e4ccc69c4af6dc7d3e0dd60b61ee5e21c5d159c6f78784eb90c7f1db"
     },
     "NFTC_503": {
       "code": "NFTC_503",
       "title": "연결살수설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:45:59+09:00",
+      "checkedAt": "2026-12-04T11:11:52+09:00",
       "error": "",
       "seq": "2100000243428",
       "noticeNo": "2024-42",
@@ -1008,13 +1008,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "737391290b158317f9a89cd6c28622e8faa89cf8b4cc9852cb354e991490e244"
+      "sourceHash": "f23b3627eb14a13af15625b4ca2f01eaa9dfb8ccb50285da89cf6b7ec6277b72"
     },
     "NFTC_504": {
       "code": "NFTC_504",
       "title": "비상콘센트설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:02+09:00",
+      "checkedAt": "2026-12-04T11:12:00+09:00",
       "error": "",
       "seq": "2100000233392",
       "noticeNo": "2023-51",
@@ -1022,13 +1022,13 @@
       "effectiveDate": "2024.01.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "9450d44ceee023824461e620db2dfa909db73fe50641cdc7da91e6105b259805"
+      "sourceHash": "6d36a9d3488e4bc9ada245bbeb1b5e0eed86872bab22ae0e8d6cd738d423b79d"
     },
     "NFTC_505": {
       "code": "NFTC_505",
       "title": "무선통신보조설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:05+09:00",
+      "checkedAt": "2026-12-04T11:12:08+09:00",
       "error": "",
       "seq": "2100000216276",
       "noticeNo": "2022-239",
@@ -1036,13 +1036,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "9a5ad2422780a9c7919b3b62374e5304c819aea3ad07251c36822121f092809b"
+      "sourceHash": "287b75c1ca0c35320c7343d40937f3fa1782672918dad439c4c340b8159badb9"
     },
     "NFTC_602": {
       "code": "NFTC_602",
       "title": "소방시설용 비상전원수전설비의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:09+09:00",
+      "checkedAt": "2026-12-04T11:12:15+09:00",
       "error": "",
       "seq": "2100000216277",
       "noticeNo": "2022-240",
@@ -1050,13 +1050,13 @@
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "6fb91290a25ec52aa51b0b075f83b0c69bcb8da23d2bafa77937901d8f2137bd"
+      "sourceHash": "40d7f6c84fcc136124e62d168ef58e0dab28f58a03b73af57ae590d9f9bd0972"
     },
     "NFTC_603": {
       "code": "NFTC_603",
       "title": "도로터널의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:12+09:00",
+      "checkedAt": "2026-12-04T11:12:22+09:00",
       "error": "",
       "seq": "2100000281880",
       "noticeNo": "2026-38",
@@ -1064,13 +1064,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "a606b4b492f12ba160bc70472096be977c0914ef53ba3aed3ea2c79d000ff4a7"
+      "sourceHash": "1460d798a04af33c02b65da15dc557c836851066a0a0378a54572a55fa5617d9"
     },
     "NFTC_604": {
       "code": "NFTC_604",
       "title": "고층건축물의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:15+09:00",
+      "checkedAt": "2026-12-04T11:12:29+09:00",
       "error": "",
       "seq": "2100000232778",
       "noticeNo": "2023-44",
@@ -1078,13 +1078,13 @@
       "effectiveDate": "2023.12.20",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "0b9e1312222c9c7df252a5ea5011b4a4a30e6c5bb2789451919960de5799e85d"
+      "sourceHash": "4b5a85a6454daf4c2ad0583f1d1cd914b63e55db84761f11dea7b09f07a0aaaa"
     },
     "NFTC_605": {
       "code": "NFTC_605",
       "title": "지하구의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:18+09:00",
+      "checkedAt": "2026-12-04T11:12:41+09:00",
       "error": "",
       "seq": "2100000281878",
       "noticeNo": "2026-39",
@@ -1092,13 +1092,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "a9339aa4a2c37bb9f198f311881151656d6ae8881cee4a6887816516a726947f"
+      "sourceHash": "994c02bceb061be0dbd685553fcbbb0548ade207fcc196ee447b5914195e29db"
     },
     "NFTC_606": {
       "code": "NFTC_606",
       "title": "건설현장의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:21+09:00",
+      "checkedAt": "2026-12-04T11:12:49+09:00",
       "error": "",
       "seq": "2100000225440",
       "noticeNo": "2023-16",
@@ -1106,13 +1106,13 @@
       "effectiveDate": "2023.07.01",
       "revisionType": "전부개정",
       "htmlUrl": "",
-      "sourceHash": "198534a3f83da3d6bddfdcbb25a07fe855067479be67cc8dfc9e0646098d58a7"
+      "sourceHash": "826fa76f7748515a83225c54bb92264dc0c4bd0c199ab5eb58617a477966a061"
     },
     "NFTC_607": {
       "code": "NFTC_607",
       "title": "전기저장시설의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:24+09:00",
+      "checkedAt": "2026-12-04T11:13:07+09:00",
       "error": "",
       "seq": "2100000243402",
       "noticeNo": "2024-43",
@@ -1120,13 +1120,13 @@
       "effectiveDate": "2024.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "f7ed3a9ebdac09945ae463f9839fcec52d10cc7459c6e0b4c75e3a8adbfab267"
+      "sourceHash": "8a267063882ee247f7d540391e1491ea7e84d0d7b2119e96e4b48a42a2f7e234"
     },
     "NFTC_608": {
       "code": "NFTC_608",
       "title": "공동주택의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:28+09:00",
+      "checkedAt": "2026-12-04T11:13:20+09:00",
       "error": "",
       "seq": "2100000281882",
       "noticeNo": "2026-40",
@@ -1134,13 +1134,13 @@
       "effectiveDate": "2026.07.01",
       "revisionType": "일부개정",
       "htmlUrl": "",
-      "sourceHash": "806ea252d7e885118e7577cec3dd192f1dc4171c479b6e2aa34b48debb0043f9"
+      "sourceHash": "826cd48dff799d83d0b21aca719be99603e0ecbcddd1ff725f14ca12f40d550e"
     },
     "NFTC_609": {
       "code": "NFTC_609",
       "title": "창고시설의 화재안전기술기준",
       "status": "FOUND",
-      "checkedAt": "2026-12-03T07:46:31+09:00",
+      "checkedAt": "2026-12-04T11:13:27+09:00",
       "error": "",
       "seq": "2100000233386",
       "noticeNo": "2023-46",
@@ -1148,7 +1148,7 @@
       "effectiveDate": "2024.01.01",
       "revisionType": "제정",
       "htmlUrl": "",
-      "sourceHash": "9f6be5cbb9b3fa2ce07ccc0f7ec84ca5c895e580d156f315a6e74efc0cc0e128"
+      "sourceHash": "85600581127a3ada51b894129baa957bb64e9c1f8f6319e00e1707c03b059d82"
     }
   }
 }
