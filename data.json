@@ -1,6 +1,35 @@
 {
-  "lastRun": "2026-12-12T01:32:42+09:00",
+  "lastRun": "2026-12-13T00:41:49+09:00",
   "records": [
+    {
+      "date": "2026-12-13",
+      "checkedAt": "2026-12-13T00:41:49+09:00",
+      "scope": "NFPC/NFTC",
+      "result": "확인된 항목에서 변경 미감지",
+      "summary": "확인 82/82 · 미확인 0 (일치 문서 없음 0, 조회 오류 0, 미조회 0) · 버전 변경 0 · 원문 대조 0",
+      "stats": {
+        "nfpc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0
+        },
+        "nftc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0
+        }
+      },
+      "changes": [],
+      "checks": []
+    },
     {
       "date": "2026-12-12",
       "checkedAt": "2026-12-12T01:32:42+09:00",
