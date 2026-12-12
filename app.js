@@ -12,10 +12,53 @@ let NFTC = [];
 let SNAP = { nfpc: {}, nftc: {} };
 let LOG = { lastRun: null, records: [] };
 
+const STATUS = {
+  FOUND: ["ok", "조회 확인"],
+  NOT_FOUND: ["warn", "확인 필요"],
+  SKIPPED: ["warn", "미조회"],
+  ERROR: ["err", "조회 오류"],
+};
+const NFTC_103_REFERENCE = "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275054";
+
 function statusBadge(status) {
-  if (status === "FOUND") return `<span class="badge ok">FOUND</span>`;
-  if (status === "NOT_FOUND") return `<span class="badge warn">NOT_FOUND</span>`;
-  return `<span class="badge err">ERROR</span>`;
+  const [cls, label] = STATUS[status] || STATUS.NOT_FOUND;
+  return '<span class="badge ' + cls + '">' + label + '</span>';
+}
+
+function safeOfficialLink(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && url.hostname === "www.law.go.kr" &&
+        !url.username && !url.password && !url.port &&
+        url.pathname === "/LSW/admRulInfoP.do" &&
+        /^\d+$/.test(url.searchParams.get("admRulSeq") || "")) return "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=" + url.searchParams.get("admRulSeq");
+  } catch { /* no valid official permalink */ }
+  return "";
+}
+
+function verifiedMeta(snap, code) {
+  const meta = snap[code] || { status: "NOT_FOUND" };
+  if (meta.status === "FOUND" && !meta.identityVerified && meta.seq &&
+      Object.entries(snap).some(([other, v]) => other !== code && v.seq === meta.seq && v.status === "FOUND")) {
+    return {status:"NOT_FOUND", checkedAt:meta.checkedAt,
+      error:"서로 다른 기준이 같은 문서로 연결되어 이번 조회 결과를 사용하지 않습니다."};
+  }
+  return meta;
+}
+
+function hasUnverifiedLegacyDuplicates() {
+  return [SNAP.nfpc || {}, SNAP.nftc || {}].some(snap =>
+    Object.keys(snap).some(code => snap[code].status === "FOUND" &&
+      verifiedMeta(snap, code).status !== "FOUND"));
+}
+
+function runResult(record, newest = false) {
+  if (newest && hasUnverifiedLegacyDuplicates()) return "일부 조회 미확인 · 기준 번호 재검증 필요";
+  const result = record.result || "확인된 실행 없음";
+  const stats = Object.values(record.stats || {});
+  const incomplete = stats.some(s => (s.error || s.notFound || s.skipped));
+  if (incomplete && !record.checks) return "일부 조회 미확인 · " + result;
+  return result;
 }
 
 function loadCurrentList() {
@@ -30,8 +73,8 @@ function renderStats() {
   const latest = (LOG.records || [])[0] || {};
   $("nfpcCount").textContent = NFPC.length.toString();
   $("nftcCount").textContent = NFTC.length.toString();
-  $("changeCount").textContent = String((latest.changes || []).length || 0);
-  $("latestResult").textContent = latest.result || "-";
+  $("changeCount").textContent = latest.checks ? String((latest.changes || []).length) : "—";
+  $("latestResult").textContent = runResult(latest, true);
 }
 
 function renderStandards() {
@@ -42,7 +85,7 @@ function renderStandards() {
 
   const html = list
     .filter((s) => {
-      const status = (snap[s.code] || {}).status || "NOT_FOUND";
+      const status = verifiedMeta(snap, s.code).status;
       const matchesFilter = f === "all" ? true : status === f;
       const matchesQuery = !q
         ? true
@@ -50,7 +93,7 @@ function renderStandards() {
       return matchesFilter && matchesQuery;
     })
     .map((s) => {
-      const meta = snap[s.code] || { status: "NOT_FOUND" };
+      const meta = verifiedMeta(snap, s.code);
       return `
         <div class="item" data-code="${esc(s.code)}" style="cursor: pointer;">
           <div class="itemTop">
@@ -82,7 +125,7 @@ function renderLogs() {
 
   if (latest) {
     $("summaryBox").innerHTML = `
-      <div><b>${esc(latest.date)}</b> · ${esc(latest.result)}</div>
+      <div><b>${esc(latest.date)}</b> · ${esc(runResult(latest, true))}</div>
       <div class="small">${esc(latest.summary || "")}</div>
     `;
   } else {
@@ -95,7 +138,7 @@ function renderLogs() {
         <div class="logItem" data-index="${index}" style="cursor: pointer; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line-soft, #ddd); border-radius: 6px;">
           <div class="logTop" style="display: flex; justify-content: space-between; margin-bottom: 4px;">
             <div><b>${esc(r.date)}</b></div>
-            <div>${r.result === "변경 있음" ? '<span class="badge warn" style="color:red;">변경 있음</span>' : '<span class="badge ok" style="color:green;">변경 없음</span>'}</div>
+            <div>${(() => { const result = runResult(r, index === 0); return '<span class="badge ' + (result === "변경 없음" || result === "확인된 항목에서 변경 미감지" ? 'ok' : 'warn') + '">' + esc(result) + '</span>'; })()}</div>
           </div>
           <div class="small">${esc(r.summary || "")}</div>
           <div class="small muted" style="margin-top: 6px; color: #666;">👉 클릭하여 상세 내역 및 사유 확인</div>
@@ -119,19 +162,20 @@ function renderLogs() {
 function openDetail(code) {
   const list = loadCurrentList();
   const s = list.find((x) => x.code === code);
-  const meta = loadCurrentSnapshot()[code] || {};
+  const meta = verifiedMeta(loadCurrentSnapshot(), code);
 
   $("dlgTitle").textContent = `${code} · ${s?.title || ""}`;
   
-  let finalUrl = meta.htmlUrl;
-  if (!finalUrl && meta.seq) {
-    finalUrl = `https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=${meta.seq}`;
-  }
-
+  const prior = meta.lastVerified;
+  const activeLink = meta.status === "FOUND" && (safeOfficialLink(meta.htmlUrl) ||
+    (/^\d+$/.test(meta.seq || "") && safeOfficialLink("https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=" + meta.seq)));
+  const fallback = code === "NFTC_103" && NFTC_103_REFERENCE;
+  const finalUrl = activeLink || safeOfficialLink(prior?.htmlUrl) || fallback;
+  const linkLabel = activeLink ? "공식 원문 열기" : prior ? "마지막 확인본 열기 (현행 재확인 필요)" : "직접 확인한 참고 원문 열기";
   let linkButton = finalUrl 
     ? `<div style="margin-top: 16px; text-align: center;">
          <a href="${esc(finalUrl)}" target="_blank" rel="noreferrer" style="display: block; padding: 14px; background: var(--accent); color: #0b1220; font-size: 15px; font-weight: 800; text-decoration: none; border-radius: 10px; transition: 0.2s;">
-            📖 공식 법령 전문 보러가기 (새창)
+            📖 ${esc(linkLabel)} (새창)
          </a>
        </div>`
     : `<div style="margin-top: 16px; text-align: center; color: var(--warn); font-size: 14px;">원문 링크를 아직 불러올 수 없습니다.</div>`;
@@ -148,6 +192,8 @@ function openDetail(code) {
         ${meta.error ? `<tr><th>오류</th><td style="color: var(--err);">${esc(meta.error)}</td></tr>` : ""}
       </tbody>
     </table>
+    ${prior ? '<p class="small">마지막 원문 확인: ' + esc(prior.checkedAt || "-") +
+      ' · 시행일: ' + esc(prior.effectiveDate || "-") + ' (이번 조회에서 확인되지 않음)</p>' : ""}
     ${linkButton}
   `;
 
@@ -158,9 +204,9 @@ function openDetail(code) {
 function openLogDetail(record) {
   $("dlgTitle").textContent = `${esc(record.date)} 점검 상세 내역`;
 
-  // 변경 내역이 없는 날짜인 경우
-  if (!record.changes || record.changes.length === 0) {
-    $("dlgBody").innerHTML = `<div style="padding: 20px; text-align: center; color: #666;">이 날짜에는 감지된 변경 사항이나 오류가 없습니다.</div>`;
+  const entries = [...(record.changes || []), ...(record.checks || [])];
+  if (!entries.length) {
+    $("dlgBody").innerHTML = `<div style="padding: 20px; text-align: center; color: #666;">세부 내역이 기록되지 않았습니다. 집계 결과와 확인 범위를 참고하세요.</div>`;
     $("detailDialog").showModal();
     return;
   }
@@ -180,19 +226,17 @@ function openLogDetail(record) {
   `;
 
   // 데이터 바인딩
-  record.changes.forEach((c) => {
+  entries.forEach((c) => {
     // 뱃지 색상 하드코딩 (기존 style.css에 없을 수 있으므로 인라인 스타일 추가)
     const scopeBadge = c.scope === "NFPC" 
       ? `<span class="badge" style="background:#0366d6; color:white; padding:3px 6px; border-radius:4px;">NFPC</span>` 
       : `<span class="badge" style="background:#6f42c1; color:white; padding:3px 6px; border-radius:4px;">NFTC</span>`;
     
-    // ERROR 상태 표시 처리
-    const statusHtml = c.status === "ERROR" 
-      ? `<span style="color:red; font-weight:bold;">ERROR</span>` 
-      : esc(c.revisionType || "-");
-
-    const reasonHtml = c.reason || (c.status === "ERROR" ? "데이터 수집 오류" : "-");
-
+    const statusHtml = c.kind === "REVIEW" ? "원문 대조 필요" :
+      c.kind === "LOOKUP" ? statusBadge(c.status) :
+      c.kind === "VERSION_CHANGE" ? esc(c.revisionType || "공식 버전 변경") : "이전 방식 감지";
+    const reasonHtml = c.reason || "-";
+    const safeLink = (c.kind === "VERSION_CHANGE" || c.kind === "REVIEW") && safeOfficialLink(c.url);
     html += `
       <tr style="border-bottom: 1px solid var(--line-soft, #eee);">
         <td style="padding: 8px;">${scopeBadge}</td>
@@ -201,7 +245,7 @@ function openLogDetail(record) {
           <span style="font-size:13px; color:#555;">${esc(c.title)}</span>
         </td>
         <td style="padding: 8px;">${statusHtml}</td>
-        <td style="padding: 8px; font-size:13px; line-height:1.4;">${esc(reasonHtml)}</td>
+        <td style="padding: 8px; font-size:13px; line-height:1.4;">${esc(reasonHtml)}${safeLink ? '<br><a target="_blank" rel="noopener noreferrer" href="' + esc(safeLink) + '">공식 원문</a>' : ''}</td>
       </tr>
     `;
   });

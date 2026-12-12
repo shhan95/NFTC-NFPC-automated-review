@@ -2,6 +2,8 @@ import hashlib
 import json
 import os
 import random
+import re
+import unicodedata
 import time
 import urllib.parse
 import urllib.request
@@ -13,8 +15,6 @@ NOW = lambda: datetime.now(KST)
 TODAY = NOW().strftime("%Y-%m-%d")
 
 LAWGO_OC = os.getenv("LAWGO_OC", "").strip()
-if not LAWGO_OC:
-    raise SystemExit("ENV LAWGO_OC is empty. Set GitHub Secret 'LAWGO_OC'.")
 
 ALERT_WEBHOOK_URL = os.getenv("ALERT_WEBHOOK_URL", "").strip()
 
@@ -79,8 +79,11 @@ def http_get_json(url: str, params: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 raw = resp.read().decode("utf-8", errors="replace")
                 if not raw:
                     raise ValueError("empty response")
-                CONSECUTIVE_ERRORS = 0 # 성공하면 에러 카운트 초기화
-                return json.loads(raw)
+                parsed = json.loads(raw)
+                if not isinstance(parsed, dict):
+                    raise ValueError("expected JSON object")
+                CONSECUTIVE_ERRORS = 0
+                return parsed
         except Exception:
             if attempt >= MAX_RETRIES:
                 CONSECUTIVE_ERRORS += 1
@@ -114,37 +117,72 @@ def extract_items(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         uniq.append(item)
     return uniq
 
-def pick_best_item(items: List[Dict[str, Any]], std: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    if not items:
-        return None
+STANDARD_CODE = re.compile(r"(?<![A-Z0-9])(NFPC|NFTC)[\s_\-]*([0-9]{3}[A-Z]?)(?![A-Z0-9])", re.I)
 
-    std_title = normalize_text(std.get("title"))
-    std_org = normalize_text(std.get("orgName"))
 
-    def score(item: Dict[str, Any]) -> int:
-        title = normalize_text(item.get("법령명한글") or item.get("법령명") or item.get("행정규칙명"))
-        org = normalize_text(item.get("소관부처") or item.get("소관부처명"))
-        rev = str(item.get("제개정구분명") or item.get("제개정구분") or "")
-        s = 0
-        if title == std_title:
-            s += 10
-        elif std_title and std_title in title:
-            s += 6
-        if std_org and std_org in org:
-            s += 3
-        if rev in ("개정", "제정", "전부개정", "일부개정"):
-            s += 1
-        return s
+def identity_text(value: Any) -> str:
+    return unicodedata.normalize("NFKC", str(value or "")).strip()
 
-    return sorted(items, key=score, reverse=True)[0]
 
-def build_snapshot(std: Dict[str, Any], item: Optional[Dict[str, Any]], error: str = "") -> Dict[str, Any]:
+def title_identity(item: Dict[str, Any]) -> Tuple[str, set]:
+    title = identity_text(item.get("행정규칙명") or item.get("법령명한글") or item.get("법령명"))
+    codes = {f"{m[1].upper()}_{m[2].upper()}" for m in STANDARD_CODE.finditer(title)}
+    bare = STANDARD_CODE.sub("", title)
+    bare = re.sub(r"\(\s*\)|\[\s*\]", "", bare)
+    return re.sub(r"\s+", "", bare), codes
+
+
+def item_seq(item: Dict[str, Any]) -> str:
+    return str(item.get("행정규칙일련번호") or item.get("법령일련번호") or "").strip()
+
+
+def match_standard(items: List[Dict[str, Any]], std: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], str]:
+    expected = str(std.get("code") or "").upper()
+    expected_title, _ = title_identity({"행정규칙명": std.get("title")})
+    exact = []
+    for item in items:
+        title, codes = title_identity(item)
+        # An explicit but different code is a hard rejection, even for the same title.
+        if not expected_title or title != expected_title or (codes and codes != {expected}):
+            continue
+        if not re.fullmatch(r"[0-9]+", item_seq(item)):
+            continue
+        exact.append(item)
+    if not exact:
+        return None, "기준 번호와 명칭이 일치하는 문서를 찾지 못했습니다."
+    # The API is restricted to current documents. Do not guess between separate rule families.
+    families = {str(item.get("행정규칙ID")) for item in exact if item.get("행정규칙ID")}
+    if len(families) > 1:
+        return None, "일치하는 문서가 여러 종류여서 원문 확인이 필요합니다."
+    if len({item_seq(item) for item in exact}) == 1:
+        return exact[0], ""
+    def version(item: Dict[str, Any]) -> Tuple[str, str]:
+        return (normalize_date(item.get("시행일자")),
+                normalize_date(item.get("발령일자") or item.get("공포일자")))
+    # Multiple versions are rankable only inside one verified rule family with dates.
+    if not families or any(not item.get("행정규칙ID") or not all(version(item)) for item in exact):
+        return None, "일치하는 문서가 여러 건이어서 원문 확인이 필요합니다."
+    ranked = sorted(exact, key=version, reverse=True)
+    newest = [item for item in ranked if version(item) == version(ranked[0])]
+    if len({item_seq(item) for item in newest}) != 1:
+        return None, "발령일과 시행일이 같은 복수 문서가 검색되었습니다."
+    return newest[0], ""
+
+
+def official_url(seq: str) -> str:
+    # Use a public permalink instead of an API link that might carry request credentials.
+    if re.fullmatch(r"[0-9]+", seq):
+        return f"https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq={seq}"
+    return ""
+
+
+def build_snapshot(std: Dict[str, Any], item: Optional[Dict[str, Any]], error: str = "", status: str = "ERROR") -> Dict[str, Any]:
     now = NOW().isoformat(timespec="seconds")
     if error or not item:
         return {
             "code": std.get("code"),
             "title": std.get("title"),
-            "status": "ERROR" if error else "NOT_FOUND",
+            "status": status,
             "checkedAt": now,
             "error": error,
             "seq": "",
@@ -156,14 +194,17 @@ def build_snapshot(std: Dict[str, Any], item: Optional[Dict[str, Any]], error: s
             "sourceHash": "",
         }
 
-    source_hash = sha256_text(json.dumps(item, ensure_ascii=False, sort_keys=True))
-    html_url = item.get("법령상세링크") or item.get("상세링크") or ""
-    seq = str(item.get("행정규칙일련번호") or item.get("법령일련번호") or "")
+    content = {k: v for k, v in item.items()
+               if k not in {"id", "@id", "행정규칙상세링크", "법령상세링크", "상세링크"}}
+    source_hash = sha256_text(json.dumps(content, ensure_ascii=False, sort_keys=True))
+    seq = item_seq(item)
+    html_url = official_url(seq)
 
     return {
         "code": std.get("code"),
         "title": std.get("title"),
         "status": "FOUND",
+        "identityVerified": True,
         "checkedAt": now,
         "error": "",
         "seq": seq,
@@ -185,14 +226,32 @@ def fetch_standard(std: Dict[str, Any]) -> Dict[str, Any]:
         "target": "admrul",
         "type": "JSON",
         "query": query,
-        "display": "30",
+        "nw": "1",
+        "search": "1",
+        "display": "100",
     }
     payload = http_get_json(LAW_SEARCH_URL, params)
     if payload is None:
-        return build_snapshot(std, None, error="api request failed")
+        return build_snapshot(std, None, error="법제처 API 응답을 받지 못했습니다.")
 
     items = extract_items(payload)
-    best = pick_best_item(items, std)
+    if not items and not any(isinstance(payload.get(k), dict) for k in ("AdmRulSearch", "admrulSearch")):
+        return build_snapshot(std, None, error="법제처 API 응답 형식을 확인할 수 없습니다.")
+    best, reason = match_standard(items, std)
+    code_query = str(std.get("code") or "").replace("_", " ")
+    # When title search returns only similarly named documents, search the code too.
+    # Try a second query only on no match, never to hide an ambiguous or failed result.
+    if best is None and reason.startswith("기준 번호와 명칭") and code_query and code_query != query:
+        time.sleep(REQUEST_GAP)
+        alternate = http_get_json(LAW_SEARCH_URL, {**params, "query": code_query})
+        if alternate is None:
+            return build_snapshot(std, None, error="기준 번호로 재조회하는 중 법제처 API 응답을 받지 못했습니다.")
+        alternative_items = extract_items(alternate)
+        if not alternative_items and not any(isinstance(alternate.get(k), dict) for k in ("AdmRulSearch", "admrulSearch")):
+            return build_snapshot(std, None, error="기준 번호 재조회 응답 형식을 확인할 수 없습니다.")
+        best, reason = match_standard(alternative_items, std)
+    if best is None:
+        return build_snapshot(std, None, error=reason, status="NOT_FOUND")
     return build_snapshot(std, best)
 
 def fetch_revision_reason(seq: str) -> str:
@@ -221,83 +280,75 @@ def fetch_revision_reason(seq: str) -> str:
         
     return "별도의 개정이유가 제공되지 않았습니다. 상세 링크를 확인해주세요."
 
-def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[bool, List[str]]:
-    # 💡 서버 에러로 조회를 못한 경우는 '변경'으로 취급하지 않도록 방어
-    if cur["status"] == "ERROR":
-        return False, []
+VERSION_FIELDS = ("noticeNo", "announceDate", "effectiveDate", "revisionType")
 
-    keys = ["status", "noticeNo", "announceDate", "effectiveDate", "revisionType", "htmlUrl", "sourceHash"]
-    if not prev:
-        return True, ["new"]
 
-    changed_fields = [k for k in keys if (prev.get(k) or "") != (cur.get(k) or "")]
-    return (len(changed_fields) > 0), changed_fields
+def last_verified(prev: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    prev = prev or {}
+    if prev.get("status") == "FOUND" and prev.get("identityVerified") is True:
+        return {key: prev.get(key, "") for key in (*VERSION_FIELDS, "seq", "sourceHash", "checkedAt", "htmlUrl")}
+    return prev.get("lastVerified") or {}
 
-def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]], Dict[str, int]]:
-    standards = load_json(standards_file, {"items": []}).get("items", [])
+
+def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[str, List[str]]:
+    if cur["status"] != "FOUND":
+        return "", []
+    baseline = last_verified(prev)
+    if not baseline:
+        return "", []  # Initial verification is not evidence of a new publication.
+    if cur.get("seq") != baseline.get("seq"):
+        fields = [k for k in VERSION_FIELDS if (baseline.get(k) or "") != (cur.get(k) or "")]
+        if fields and cur.get("noticeNo") and cur.get("effectiveDate"):
+            return "VERSION_CHANGE", ["seq", *fields]
+        return "REVIEW", ["seq"]
+    fields = [k for k in VERSION_FIELDS if (baseline.get(k) or "") != (cur.get(k) or "")]
+    if fields:
+        return "REVIEW", fields
+    if baseline.get("sourceHash") and cur.get("sourceHash") != baseline["sourceHash"]:
+        return "REVIEW", ["sourceHash"]
+    return "", []
+
+
+def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, int]]:
+    standards = [s for s in load_json(standards_file, {"items": []}).get("items", []) if s.get("code")]
     latest: Dict[str, Any] = {}
     changes: List[Dict[str, Any]] = []
-    stats = {"total": 0, "found": 0, "notFound": 0, "error": 0, "changed": 0}
-
-    print(f"\n[{scope}] 조회를 시작합니다 (총 {len(standards)}건)")
-    print("-" * 50)
-
+    checks: List[Dict[str, Any]] = []
+    stats = {"total": len(standards), "found": 0, "notFound": 0, "error": 0, "skipped": 0, "changed": 0, "review": 0}
     for std in standards:
-        if CONSECUTIVE_ERRORS >= MAX_CONSECUTIVE_ERRORS:
-            print("🚨 서버 응답 불량으로 조회를 중단합니다.")
-            break
-
-        code = std.get("code")
-        if not code:
-            continue
-
-        stats["total"] += 1
-        
-        # 💡 깃허브 액션 콘솔에 진행 상황 실시간 출력
-        print(f"🔄 조회 중: {code} ({std.get('title', '')[:15]}...)", end=" ", flush=True)
-
-        cur = fetch_standard(std)
+        code = std["code"]
         prev = prev_scope.get(code)
-
-        if cur["status"] == "FOUND":
-            stats["found"] += 1
-            print("✅ 성공")
-        elif cur["status"] == "NOT_FOUND":
-            stats["notFound"] += 1
-            print("⚠️ 검색 안됨")
+        halted = CONSECUTIVE_ERRORS >= MAX_CONSECUTIVE_ERRORS
+        if halted:
+            cur = build_snapshot(std, None, error="연속 응답 실패로 이번 실행에서 조회하지 못했습니다.", status="SKIPPED")
         else:
-            stats["error"] += 1
-            print("❌ API 에러/타임아웃")
-
-        changed, changed_fields = diff_changed(prev, cur)
-        if changed:
+            cur = fetch_standard(std)
+        stat_key = {"FOUND":"found", "NOT_FOUND":"notFound", "ERROR":"error", "SKIPPED":"skipped"}[cur["status"]]
+        stats[stat_key] += 1
+        kind, fields = diff_changed(prev, cur)
+        record = {
+            "scope": scope, "code": code, "title": std.get("title", ""), "status": cur["status"],
+            "revisionType": cur.get("revisionType", ""), "announceDate": cur.get("announceDate", ""),
+            "effectiveDate": cur.get("effectiveDate", ""), "changedFields": fields, "url": cur.get("htmlUrl", "")
+        }
+        if cur["status"] != "FOUND":
+            prior = last_verified(prev)
+            if prior:
+                cur["lastVerified"] = prior
+            checks.append({**record, "kind": "LOOKUP", "reason": cur["error"]})
+        elif kind == "REVIEW":
+            stats["review"] += 1
+            checks.append({**record, "kind": kind, "reason": "검색 결과가 달라져 공식 원문 대조가 필요합니다. 개정으로 집계하지 않았습니다."})
+        elif kind == "VERSION_CHANGE":
             stats["changed"] += 1
-            
-            revision_reason = ""
-            if cur.get("seq") and cur.get("status") == "FOUND":
-                revision_reason = fetch_revision_reason(cur.get("seq"))
-                time.sleep(REQUEST_GAP)
-            
-            changes.append(
-                {
-                    "scope": scope,
-                    "code": code,
-                    "title": std.get("title", ""),
-                    "status": cur.get("status", ""),
-                    "revisionType": cur.get("revisionType", ""),
-                    "announceDate": cur.get("announceDate", ""),
-                    "effectiveDate": cur.get("effectiveDate", ""),
-                    "changedFields": changed_fields,
-                    "reason": revision_reason,
-                    "url": cur.get("htmlUrl", "")
-                }
-            )
+            changes.append({**record, "kind": kind, "reason": fetch_revision_reason(cur["seq"])})
+            time.sleep(REQUEST_GAP)
+        latest[code] = cur
+        print(f"[{scope}] {code}: {cur['status']}")
+        if not halted:
+            time.sleep(REQUEST_GAP)
+    return latest, changes, checks, stats
 
-        # 기존 데이터를 유지하여 에러 시 덮어쓰기 방지
-        latest[code] = cur if cur["status"] != "ERROR" else prev_scope.get(code, cur)
-        time.sleep(REQUEST_GAP)
-
-    return latest, changes, stats
 
 def post_webhook(record: Dict[str, Any]) -> None:
     if not ALERT_WEBHOOK_URL:
@@ -327,8 +378,8 @@ def post_webhook(record: Dict[str, Any]) -> None:
                 "fields": [
                     {"name": "코드", "value": c.get('code', '-'), "inline": True},
                     {"name": "상태", "value": c.get('status', '-'), "inline": True},
-                    {"name": "개정유형", "value": c.get('revisionType', '-'), "inline": True},
-                    {"name": "시행일", "value": c.get('effectiveDate', '-'), "inline": True},
+                    {"name": "개정유형", "value": (c.get('revisionType') or '-'), "inline": True},
+                    {"name": "시행일", "value": (c.get('effectiveDate') or '-'), "inline": True},
                     {"name": "💡 개정이유 / 비고", "value": reason_text[:1024]}
                 ]
             }
@@ -357,25 +408,34 @@ def post_webhook(record: Dict[str, Any]) -> None:
         urllib.request.urlopen(req, timeout=8).read()
         print("\n🔔 디스코드 알림 전송 성공!")
     except Exception as e:
-        print(f"\n❌ 디스코드 알림 전송 실패: {e}")
+        print(f"\n❌ 디스코드 알림 전송 실패: {type(e).__name__}")
 
 def main() -> None:
+    if not LAWGO_OC:
+        raise SystemExit("ENV LAWGO_OC is empty. Set GitHub Secret 'LAWGO_OC'.")
     data = load_json("data.json", {"lastRun": None, "records": []})
     snapshot = load_json("snapshot.json", {"nfpc": {}, "nftc": {}})
 
-    nfpc_latest, nfpc_changes, nfpc_stats = process_scope("NFPC", "standards_nfpc.json", snapshot.get("nfpc", {}))
-    nftc_latest, nftc_changes, nftc_stats = process_scope("NFTC", "standards_nftc.json", snapshot.get("nftc", {}))
+    nfpc_latest, nfpc_changes, nfpc_checks, nfpc_stats = process_scope("NFPC", "standards_nfpc.json", snapshot.get("nfpc", {}))
+    nftc_latest, nftc_changes, nftc_checks, nftc_stats = process_scope("NFTC", "standards_nftc.json", snapshot.get("nftc", {}))
 
     all_changes = nfpc_changes + nftc_changes
     
-    # 서버 다운으로 조회를 못한 에러 건수가 있다면 경고 문구 추가
-    total_errors = nfpc_stats["error"] + nftc_stats["error"]
-    result_prefix = "⚠️ 서버응답불량 " if total_errors > 0 else ""
-    result = f"{result_prefix}변경 있음" if all_changes else f"{result_prefix}변경 없음"
-
+    checks = nfpc_checks + nftc_checks
+    totals = {key: nfpc_stats[key] + nftc_stats[key] for key in nfpc_stats}
+    incomplete = totals["total"] - totals["found"]
+    state = []
+    if incomplete:
+        state.append("일부 조회 미확인")
+    if totals["review"]:
+        state.append("원문 대조 필요")
+    state.append("공식 버전 변경 감지" if all_changes else
+                 "확인된 항목에서 변경 미감지" if totals["found"] else "변경 여부 확인 불가")
+    result = " · ".join(state)
     summary = (
-        f"NFPC {nfpc_stats['changed']}건 변경 | "
-        f"NFTC {nftc_stats['changed']}건 변경"
+        f"확인 {totals['found']}/{totals['total']} · 미확인 {incomplete} "
+        f"(일치 문서 없음 {totals['notFound']}, 조회 오류 {totals['error']}, 미조회 {totals['skipped']}) "
+        f"· 버전 변경 {len(all_changes)} · 원문 대조 {totals['review']}"
     )
 
     record = {
@@ -386,6 +446,7 @@ def main() -> None:
         "summary": summary,
         "stats": {"nfpc": nfpc_stats, "nftc": nftc_stats},
         "changes": all_changes,
+        "checks": checks,
     }
 
     records = data.get("records", [])

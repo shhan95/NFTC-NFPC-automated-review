@@ -10,7 +10,7 @@
   <header class="header wrap">
     <div>
       <h1>NFPC/NFTC 자동 모니터링 대시보드</h1>
-      <p class="muted">국가법령정보센터 OPEN API 기반 · 전체 기준 일일 점검(오전 10시)</p>
+      <p class="muted">국가법령정보센터 OPEN API 기반 · 일일 자동 점검(오전 10시 17분 예약)</p>
     </div>
     <div id="lastRun" class="lastRun">마지막 점검: -</div>
   </header>
@@ -25,7 +25,7 @@
       <div class="value" id="nftcCount">-</div>
     </article>
     <article class="statCard">
-      <div class="label">최근 변경 수</div>
+      <div class="label">최근 공식 버전 변경 수</div>
       <div class="value" id="changeCount">-</div>
     </article>
     <article class="statCard">
@@ -47,9 +47,10 @@
         <input id="searchInput" class="input" type="text" placeholder="코드/제목 검색" />
         <select id="statusFilter" class="select">
           <option value="all">전체 상태</option>
-          <option value="FOUND">FOUND</option>
-          <option value="NOT_FOUND">NOT_FOUND</option>
-          <option value="ERROR">ERROR</option>
+          <option value="FOUND">조회 확인</option>
+          <option value="NOT_FOUND">확인 필요</option>
+          <option value="ERROR">조회 오류</option>
+          <option value="SKIPPED">미조회</option>
         </select>
       </div>
       <div id="stdList" class="list"></div>
@@ -73,6 +74,6 @@
     <div id="dlgBody" class="dialogBody"></div>
   </dialog>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261212"></script>
 </body>
 </html>
