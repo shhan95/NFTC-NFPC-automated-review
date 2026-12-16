@@ -1,12 +1,12 @@
 {
-  "lastRun": "2026-12-16T05:28:12+09:00",
+  "lastRun": "2026-12-16T21:29:10+09:00",
   "records": [
     {
       "date": "2026-12-16",
-      "checkedAt": "2026-12-16T05:28:12+09:00",
+      "checkedAt": "2026-12-16T21:29:10+09:00",
       "scope": "NFPC/NFTC",
-      "result": "일부 조회 미확인 · 확인된 항목에서 변경 미감지",
-      "summary": "확인 78/82 · 미확인 4 (일치 문서 없음 0, 조회 오류 4, 미조회 0) · 버전 변경 0 · 원문 대조 0",
+      "result": "확인된 항목에서 변경 미감지",
+      "summary": "확인 82/82 · 미확인 0 (일치 문서 없음 0, 조회 오류 0, 미조회 0) · 버전 변경 0 · 원문 대조 0",
       "stats": {
         "nfpc": {
           "total": 41,
@@ -19,69 +19,16 @@
         },
         "nftc": {
           "total": 41,
-          "found": 37,
+          "found": 41,
           "notFound": 0,
-          "error": 4,
+          "error": 0,
           "skipped": 0,
           "changed": 0,
           "review": 0
         }
       },
       "changes": [],
-      "checks": [
-        {
-          "scope": "NFTC",
-          "code": "NFTC_207",
-          "title": "화재알림설비의 화재안전기술기준",
-          "status": "ERROR",
-          "revisionType": "",
-          "announceDate": "",
-          "effectiveDate": "",
-          "changedFields": [],
-          "url": "",
-          "kind": "LOOKUP",
-          "reason": "법제처 API 응답을 받지 못했습니다."
-        },
-        {
-          "scope": "NFTC",
-          "code": "NFTC_302",
-          "title": "인명구조기구의 화재안전기술기준",
-          "status": "ERROR",
-          "revisionType": "",
-          "announceDate": "",
-          "effectiveDate": "",
-          "changedFields": [],
-          "url": "",
-          "kind": "LOOKUP",
-          "reason": "법제처 API 응답을 받지 못했습니다."
-        },
-        {
-          "scope": "NFTC",
-          "code": "NFTC_303",
-          "title": "유도등 및 유도표지의 화재안전기술기준",
-          "status": "ERROR",
-          "revisionType": "",
-          "announceDate": "",
-          "effectiveDate": "",
-          "changedFields": [],
-          "url": "",
-          "kind": "LOOKUP",
-          "reason": "법제처 API 응답을 받지 못했습니다."
-        },
-        {
-          "scope": "NFTC",
-          "code": "NFTC_304",
-          "title": "비상조명등의 화재안전기술기준",
-          "status": "ERROR",
-          "revisionType": "",
-          "announceDate": "",
-          "effectiveDate": "",
-          "changedFields": [],
-          "url": "",
-          "kind": "LOOKUP",
-          "reason": "법제처 API 응답을 받지 못했습니다."
-        }
-      ]
+      "checks": []
     },
     {
       "date": "2026-12-15",
