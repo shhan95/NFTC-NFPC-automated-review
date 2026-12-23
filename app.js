@@ -52,7 +52,7 @@ function renderHistory() {
     const info=M.recordInfo(record);
     const brief=info.current ? "버전 변경 "+info.changes+"건 · 조회 미확인 "+info.missed+"건 · 원문 대조 "+info.reviews+"건" :
       info.missed ? "조회 미확인 "+info.missed+"건 · 이전 점검 기록" : "이전 점검 기록";
-    return '<button type="button" class="log-item" data-run="'+i+'"><span><strong>'+esc(record.date || "날짜 미기록")+
+    return '<button type="button" class="log-item" data-run="'+i+'"><span><strong>'+esc(record.checkedAt ? M.dateText(record.checkedAt) : record.date || "날짜 미기록")+
       '</strong>'+badge(info.label)+'<span class="subline">'+esc(brief)+'</span></span>'+chev+'</button>';
   }).join("") || '<p class="empty">불러온 점검 이력이 없습니다.</p>';
   $("moreLogs").hidden=state.visibleLogs>=state.records.length;
@@ -86,13 +86,16 @@ function showRecord(i) {
   const r=state.records[i];
   if (!r) return;
   const info=M.recordInfo(r);
-  const entries=[...(r.changes || []),...(r.checks || [])];
+  const entries=[...(r.changes || []),...(r.detailUpdates || []),...(r.checks || [])];
   const items=entries.map(e=>{
     const tag=e.kind==="VERSION_CHANGE" ? badge(["change","공식 버전 변경"]) : e.kind==="REVIEW" ?
-      statusBadge("REVIEW") : e.kind==="LOOKUP" ? statusBadge(e.status) : badge(["neutral","이전 방식 감지"]);
-    const link=e.kind==="VERSION_CHANGE" || e.kind==="REVIEW" ? officialButton(M.official(e.url),"공식 원문") : "";
+      statusBadge("REVIEW") : e.kind==="LOOKUP" ? statusBadge(e.status) : e.kind==="NEW_STANDARD" ? badge(["change","신규 기준"]) : badge(["neutral","이전 방식 감지"]);
+    const link=e.kind==="VERSION_CHANGE" || e.kind==="REVIEW" || e.kind==="NEW_STANDARD" ? officialButton(M.official(e.url),"공식 원문") : "";
+    const oldLink=officialButton(M.official(e.previousUrl,e.previousSeq),"개정 전 원문");
+    const diff=(e.detail||[]).map(x=>'<div class="note" style="white-space:pre-wrap"><strong>'+esc(x.type)+'</strong><p>개정 전: '+esc(x.before)+'</p><p>개정 후: '+esc(x.after)+'</p></div>').join("");
+    const detailNote=e.detailStatus==="PENDING" ? notice("상세 조문 조회 대기") : e.detailCount>12 ? notice("전체 변경 구간 "+e.detailCount+"건 중 12건 표시. 원문에서 확인하세요.") : "";
     return '<li><span class="code">'+esc(M.codeText(e.code))+'</span> '+tag+'<strong>'+esc(e.title)+'</strong>'+
-      (e.effectiveDate ? '<p>시행 '+esc(e.effectiveDate)+'</p>' : '')+(e.reason ? '<p>'+esc(e.reason)+'</p>' : '')+link+'</li>';
+      (e.effectiveDate ? '<p>시행 '+esc(e.effectiveDate)+'</p>' : '')+(e.reason ? '<p>'+esc(e.reason)+'</p>' : '')+detailNote+diff+oldLink+link+'</li>';
   }).join("");
   const body=(info.current && r.summary ? '<p class="subline">'+esc(r.summary)+'</p>' :
     notice("이전 점검 기록입니다. 검색 응답 변화가 개정 감지에 포함됐을 수 있습니다."))+
