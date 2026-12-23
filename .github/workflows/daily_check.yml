@@ -2,8 +2,9 @@ name: NFPC NFTC Daily Check
 
 on:
   schedule:
-    # 🕒 KST 오전 10시 17분 (UTC 1:17) - 정각 트래픽 회피!
     - cron: "17 1 * * *"
+    # Evening fallback if the morning check is incomplete; skip once daily coverage is complete.
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -11,54 +12,72 @@ permissions:
 
 concurrency:
   group: nfpc-nftc-daily
-  cancel-in-progress: true  # 🌟 수동/자동 실행 겹침 시 멈춰있는 이전 작업을 즉시 취소
+  cancel-in-progress: false
 
 jobs:
   run-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     env:
       LAWGO_OC: ${{ secrets.LAWGO_OC }}
       ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
       TZ: Asia/Seoul
-      LAWGO_REQUEST_GAP: "2.5"  # <--- 이 훌륭한 안전장치는 무조건 살려둡니다!
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"  # 💡 Node.js 경고 해결용 강제 24버전 사용
-      
+      LAWGO_REQUEST_GAP: "2.5"
+      LAWGO_TIMEOUT: "20"
+      LAWGO_MAX_ROUNDS: "5"
+      LAWGO_RETRY_PAUSE: "25"
+      LAWGO_DEFER_NOTIFICATION: "1"
+      LAWGO_RESUME_DAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Validate script syntax
-        run: python -m py_compile scripts/check_updates.py
-
+      - name: Validate regression tests
+        run: python -m unittest discover -s tests -v
       - name: Validate required secret
-        shell: bash
         run: |
-          if [ -z "$LAWGO_OC" ]; then
-            echo "ERROR: LAWGO_OC secret is empty."
-            exit 1
-          fi
-
+          test -n "$LAWGO_OC" || { echo "LAWGO_OC is missing"; exit 1; }
+      - name: Check whether today's scheduled coverage is already complete
+        id: daily
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          record = json.load(open("data.json", encoding="utf-8")).get("records", [{}])[0]
+          today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+          stats = record.get("stats", {})
+          definitions = sum(len(json.load(open(f"standards_{scope}.json", encoding="utf-8"))["items"]) for scope in ("nfpc", "nftc"))
+          total = sum(s.get("total", 0) for s in stats.values())
+          found = sum(s.get("found", 0) for s in stats.values())
+          skip = (os.environ["TRIGGER"] == "schedule" and record.get("date") == today
+                  and total == found == definitions and total > 0 and not record.get("pendingDetailCount"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("skip=" + str(skip).lower() + "\n")
+          print("Skip repeat scheduled check:", skip)
+          PYCODE
       - name: Run NFPC/NFTC check
+        if: steps.daily.outputs.skip != 'true'
         run: python scripts/check_updates.py
-
       - name: Commit & push (if changed)
-        shell: bash
+        if: steps.daily.outputs.skip != 'true'
         run: |
           git config user.name "nfpc-nftc-bot"
           git config user.email "bot@users.noreply.github.com"
-
-          if git status --porcelain | grep -E 'data\.json|snapshot\.json' >/dev/null 2>&1; then
-            git add data.json snapshot.json
+          git add data.json snapshot.json standards_nfpc.json standards_nftc.json
+          if ! git diff --cached --quiet; then
             git commit -m "Daily NFPC/NFTC update check"
-            
-            # 🌟 Push 전 원격 저장소의 최신 내역을 가져와 병합하여 충돌 에러 원천 차단
-            git pull --rebase
-            
-            git push
+            # No force push or generated-file conflict overwrites. Checkout already started from current main.
+            git push origin HEAD:main
           else
             echo "No data changes"
           fi
+      - name: Send verified saved record to Discord
+        if: steps.daily.outputs.skip != 'true'
+        run: python scripts/check_updates.py --notify-only
