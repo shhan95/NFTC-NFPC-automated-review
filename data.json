@@ -1,6 +1,49 @@
 {
-  "lastRun": "2026-12-22T16:33:16+09:00",
+  "lastRun": "2026-12-23T16:23:23+09:00",
   "records": [
+    {
+      "date": "2026-12-23",
+      "checkedAt": "2026-12-23T16:23:23+09:00",
+      "scope": "NFPC/NFTC",
+      "result": "일부 조회 미확인 · 확인된 항목에서 변경 미감지",
+      "summary": "확인 81/82 · 미확인 1 (일치 문서 없음 0, 조회 오류 1, 미조회 0) · 버전 변경 0 · 원문 대조 0",
+      "stats": {
+        "nfpc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0
+        },
+        "nftc": {
+          "total": 41,
+          "found": 40,
+          "notFound": 0,
+          "error": 1,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0
+        }
+      },
+      "changes": [],
+      "checks": [
+        {
+          "scope": "NFTC",
+          "code": "NFTC_203",
+          "title": "자동화재탐지설비 및 시각경보장치의 화재안전기술기준",
+          "status": "ERROR",
+          "revisionType": "",
+          "announceDate": "",
+          "effectiveDate": "",
+          "changedFields": [],
+          "url": "",
+          "kind": "LOOKUP",
+          "reason": "법제처 API 응답을 받지 못했습니다."
+        }
+      ]
+    },
     {
       "date": "2026-12-22",
       "checkedAt": "2026-12-22T16:33:16+09:00",
