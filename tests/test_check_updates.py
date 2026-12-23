@@ -64,6 +64,7 @@ class MonitorTests(unittest.TestCase):
             monitor.CONSECUTIVE_ERRORS = 5
             return failure
         with patch.object(monitor, "CONSECUTIVE_ERRORS", 0), \
+             patch.object(monitor, "MAX_ROUNDS", 1), patch.object(monitor,"batch_catalog",return_value=[]), \
              patch.object(monitor, "load_json", return_value={"items":[STANDARD,dict(STANDARD,code="NFTC_103A")]}), \
              patch.object(monitor, "fetch_standard", side_effect=fail), patch.object(monitor.time, "sleep"):
             latest, changes, checks, stats = monitor.process_scope("NFTC","unused",{"NFTC_103":verified})
@@ -73,6 +74,95 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual([c["status"] for c in checks], ["ERROR","SKIPPED"])
         self.assertEqual(latest["NFTC_103"]["lastVerified"]["seq"], verified["seq"])
         self.assertEqual(latest["NFTC_103"]["htmlUrl"], "")
+
+    def test_batch_exact_id_and_missing_retry_only(self):
+        one = dict(STANDARD)
+        two = {"code":"NFTC_103A","title":"간이스프링클러설비의 화재안전기술기준"}
+        failure = monitor.build_snapshot(two,None,"timeout")
+        success = monitor.build_snapshot(two,A)
+        with patch.object(monitor,"MAX_ROUNDS",3), patch.object(monitor.time,"sleep"), \
+             patch.object(monitor,"fetch_standard",side_effect=[failure,success]) as lookup:
+            result = monitor.collect_scope("NFTC",[one,two],[B])
+        self.assertEqual(result[one["code"]]["status"],"FOUND")
+        self.assertEqual(result[two["code"]]["status"],"FOUND")
+        self.assertEqual([x.args[0]["code"] for x in lookup.call_args_list],[two["code"],two["code"]])
+
+    def test_batch_requires_complete_catalog_and_explicit_code(self):
+        bare = dict(B,행정규칙명=STANDARD["title"])
+        with patch.object(monitor,"http_get_json",return_value={"AdmRulSearch":{"totalCnt":"3","admrul":[B,A]}}):
+            self.assertEqual(monitor.batch_catalog("NFTC"),[])
+        with patch.object(monitor,"http_get_json",return_value={"AdmRulSearch":{"totalCnt":"2","admrul":[B,bare]}}):
+            self.assertEqual(monitor.batch_catalog("NFTC"),[B])
+
+    def test_new_standard_needs_second_exact_authoritative_lookup(self):
+        item = {"행정규칙명":"테스트설비의 화재안전기술기준(NFTC 999)","행정규칙일련번호":"2100000999999",
+                "소관부처명":"국립소방연구원","발령번호":"2026-99","시행일자":"20261231"}
+        with patch.object(monitor,"http_get_json",return_value={"AdmRulSearch":{"admrul":[item]}}):
+            all_items,added = monitor.discover_standards("NFTC",[STANDARD],[item])
+        self.assertEqual([x["code"] for x in added],["NFTC_999"])
+        self.assertEqual(len(all_items),2)
+        with patch.object(monitor,"http_get_json",return_value={"AdmRulSearch":{"admrul":[dict(item,행정규칙일련번호="2")]}}):
+            self.assertEqual(monitor.discover_standards("NFTC",[STANDARD],[item])[1],[])
+        with patch.object(monitor,"http_get_json") as api:
+            self.assertEqual(monitor.discover_standards("NFTC",[STANDARD],[dict(item,소관부처명="기타")])[1],[])
+            api.assert_not_called()
+
+    def test_detail_identity_and_actual_diff(self):
+        def detail(row,content):
+            return {"AdmRul":{"행정규칙기본정보":{"행정규칙일련번호":row["행정규칙일련번호"],"행정규칙명":row["행정규칙명"]},"조문내용":content}}
+        ch={"code":STANDARD["code"],"title":STANDARD["title"],"previousSeq":B["행정규칙일련번호"],"seq":C["행정규칙일련번호"]}
+        with patch.object(monitor,"http_get_json",side_effect=[detail(B,"1. 기준 10m"),detail(C,"1. 기준 15m")]):
+            actual=monitor.enrich_change(dict(ch))
+        self.assertEqual(actual["detailStatus"],"COMPARED")
+        self.assertEqual(actual["detail"][0]["before"],"1. 기준 10m")
+        self.assertEqual(actual["detail"][0]["after"],"1. 기준 15m")
+        with patch.object(monitor,"http_get_json",side_effect=[detail(A,"1. 기준 10m"),detail(C,"1. 기준 15m")]):
+            self.assertEqual(monitor.enrich_change(dict(ch))["detailStatus"],"PENDING")
+
+    def test_batch_backoff_no_duplicate_on_success(self):
+        with patch.object(monitor,"MAX_ROUNDS",3), patch.object(monitor,"fetch_standard") as api:
+            result=monitor.collect_scope("NFTC",[STANDARD],[B])
+        self.assertEqual(result["NFTC_103"]["status"],"FOUND")
+        api.assert_not_called()
+
+    def test_resume_only_todays_verified_data_for_scheduled_recovery(self):
+        previous=monitor.build_snapshot(STANDARD,B)
+        previous["checkedAt"]=monitor.TODAY+"T08:00:00+09:00"
+        with patch.dict(monitor.os.environ,{"LAWGO_RESUME_DAY":"1"}), patch.object(monitor,"fetch_standard") as api:
+            result=monitor.collect_scope("NFTC",[STANDARD],[],{STANDARD["code"]:previous})
+        api.assert_not_called()
+        self.assertTrue(result[STANDARD["code"]]["reusedToday"])
+        self.assertEqual(result[STANDARD["code"]]["checkedAt"],previous["checkedAt"])
+        for mode,stamp in [("0",previous["checkedAt"]),("1","2000-01-01T08:00:00+09:00")]:
+            row=dict(previous,checkedAt=stamp)
+            with patch.dict(monitor.os.environ,{"LAWGO_RESUME_DAY":mode}), patch.object(monitor,"fetch_standard",return_value=previous) as api:
+                monitor.collect_scope("NFTC",[STANDARD],[],{STANDARD["code"]:row})
+            api.assert_called_once()
+
+    def test_main_retains_same_day_history_and_pending_detail(self):
+        import tempfile, os, json
+        from pathlib import Path
+        one=monitor.build_snapshot(STANDARD,B)
+        two=monitor.build_snapshot(STANDARD,C)
+        change={"code":STANDARD["code"],"scope":"NFTC","title":STANDARD["title"],"kind":"VERSION_CHANGE","status":"FOUND",
+                "revisionType":"일부개정","seq":two["seq"],"previousSeq":one["seq"],"detailStatus":"PENDING"}
+        st={"total":1,"found":1,"notFound":0,"error":0,"skipped":0,"changed":1,"review":0,"reusedToday":0}
+        empty={k:0 for k in st}
+        cwd=os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                os.chdir(tmp)
+                Path("data.json").write_text(json.dumps({"records":[{"date":monitor.TODAY,"summary":"earlier event","changes":[{"code":"PREVIOUS"}]}]}))
+                with patch.object(monitor,"LAWGO_OC","fake"), patch.dict(monitor.os.environ,{"LAWGO_DEFER_NOTIFICATION":"1"}), \
+                     patch.object(monitor,"process_scope",side_effect=[({},[],[],empty),({STANDARD["code"]:two},[change],[],st)]), \
+                     patch.object(monitor,"enrich_change",side_effect=lambda row:row):
+                    monitor.main()
+                data=json.loads(Path("data.json").read_text())
+                self.assertEqual(len(data["records"]),2)
+                self.assertEqual(data["records"][1]["changes"][0]["code"],"PREVIOUS")
+                self.assertEqual(len(data["pendingDetails"]),1)
+            finally:
+                os.chdir(cwd)
 
 if __name__ == "__main__":
     unittest.main()
