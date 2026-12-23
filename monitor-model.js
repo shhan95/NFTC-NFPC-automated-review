@@ -61,8 +61,8 @@
     const totals = Object.values(record?.stats || {});
     const missed = totals.reduce((n,s) => n + (s.error || 0) + (s.notFound || 0) + (s.skipped || 0),0);
     const changes = current ? (record.changes || []).filter(e=>e.kind === "VERSION_CHANGE").length : null;
-    const reviews = current ? record.checks.filter(e=>e.kind === "REVIEW").length : 0;
-    const label = missed || reviews ? ["warn", "확인 필요"] : changes > 0 ? ["change", "버전 변경"] :
+    const reviews = current ? record.checks.filter(e=>e.kind === "REVIEW").length + (record.pendingDetailCount || 0) : 0;
+    const label = missed || reviews ? ["warn", "확인 필요"] : record?.newStandards?.length ? ["change","신규 기준"] : changes > 0 ? ["change", "버전 변경"] :
       current ? ["ok", "변경 미감지"] : ["neutral", "이전 방식"];
     return {current, missed, changes, reviews, label};
   }
@@ -73,7 +73,7 @@
     const ts = Date.parse(lastRun || latest?.checkedAt || "");
     const stale = !Number.isFinite(ts) || now - ts > 36 * 3600000;
     const percent = rows.length ? Math.floor(100 * found / rows.length) : null;
-    const lead = !latest ? "점검 이력을 확인할 수 없습니다." : attention ?
+    const lead = !latest ? "점검 이력을 확인할 수 없습니다." : latest.pendingDetailCount > 0 ? "개정 전·후 조문 대조 대기 "+latest.pendingDetailCount+"건이 있습니다." : latest.newStandards?.length ? "신규 기준 "+latest.newStandards.length+"개를 감시목록에 등록했습니다." : attention ?
       "최근 점검에서 확인이 필요한 기준 " + attention + "건이 있습니다." : info.changes > 0 ?
       "공식 문서 버전 변경 " + info.changes + "건이 감지됐습니다." : info.current ?
       "확인된 기준에서 공식 문서 버전 변경이 감지되지 않았습니다." : "최근 점검은 이전 방식으로 기록됐습니다.";
