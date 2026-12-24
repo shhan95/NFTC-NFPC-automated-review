@@ -59,6 +59,9 @@ class MonitorTests(unittest.TestCase):
 
     def test_failure_and_skipped_visible_with_verified_previous_version(self):
         verified = monitor.build_snapshot(STANDARD, B)
+        # A historical baseline must not be treated as today's successful lookup
+        # when scheduled recovery enables LAWGO_RESUME_DAY.
+        verified["checkedAt"] = "2000-01-01T08:00:00+09:00"
         failure = monitor.build_snapshot(STANDARD, None, "request failed")
         def fail(_):
             monitor.CONSECUTIVE_ERRORS = 5
