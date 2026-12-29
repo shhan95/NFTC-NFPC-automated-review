@@ -1,6 +1,131 @@
 {
-  "lastRun": "2026-12-29T17:22:16+09:00",
+  "lastRun": "2026-12-30T01:32:25+09:00",
   "records": [
+    {
+      "date": "2026-12-30",
+      "checkedAt": "2026-12-30T01:32:25+09:00",
+      "scope": "NFPC/NFTC",
+      "result": "원문 대조 필요 · 공식 버전 변경 감지",
+      "summary": "확인 82/82 · 미확인 0 (일치 문서 없음 0, 조회 오류 0, 미조회 0) · 버전 변경 4 · 원문 대조 0 · 상세 대기 5",
+      "stats": {
+        "nfpc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 2,
+          "review": 0,
+          "reusedToday": 0
+        },
+        "nftc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 2,
+          "review": 0,
+          "reusedToday": 0
+        }
+      },
+      "changes": [
+        {
+          "scope": "NFPC",
+          "code": "NFPC_505",
+          "title": "무선통신보조설비의 화재안전성능기준",
+          "status": "FOUND",
+          "revisionType": "일부개정",
+          "announceDate": "2026.12.24",
+          "effectiveDate": "2026.12.24",
+          "changedFields": [
+            "seq",
+            "noticeNo",
+            "announceDate",
+            "effectiveDate"
+          ],
+          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290660",
+          "kind": "VERSION_CHANGE",
+          "seq": "2100000290660",
+          "previousSeq": "2100000278542",
+          "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278542",
+          "detailStatus": "PENDING",
+          "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+        },
+        {
+          "scope": "NFPC",
+          "code": "NFPC_607",
+          "title": "전기저장시설의 화재안전성능기준",
+          "status": "FOUND",
+          "revisionType": "일부개정",
+          "announceDate": "2026.12.24",
+          "effectiveDate": "2026.12.24",
+          "changedFields": [
+            "seq",
+            "noticeNo",
+            "announceDate",
+            "effectiveDate"
+          ],
+          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290710",
+          "kind": "VERSION_CHANGE",
+          "seq": "2100000290710",
+          "previousSeq": "2100000278596",
+          "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278596",
+          "detailStatus": "PENDING",
+          "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+        },
+        {
+          "scope": "NFTC",
+          "code": "NFTC_505",
+          "title": "무선통신보조설비의 화재안전기술기준",
+          "status": "FOUND",
+          "revisionType": "제정",
+          "announceDate": "2022.12.01",
+          "effectiveDate": "2022.12.01",
+          "changedFields": [
+            "seq",
+            "noticeNo",
+            "announceDate",
+            "effectiveDate",
+            "revisionType"
+          ],
+          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216276",
+          "kind": "VERSION_CHANGE",
+          "seq": "2100000216276",
+          "previousSeq": "2100000290482",
+          "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290482",
+          "detailStatus": "PENDING",
+          "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+        },
+        {
+          "scope": "NFTC",
+          "code": "NFTC_607",
+          "title": "전기저장시설의 화재안전기술기준",
+          "status": "FOUND",
+          "revisionType": "일부개정",
+          "announceDate": "2026.12.24",
+          "effectiveDate": "2026.12.24",
+          "changedFields": [
+            "seq",
+            "noticeNo",
+            "announceDate",
+            "effectiveDate"
+          ],
+          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290698",
+          "kind": "VERSION_CHANGE",
+          "seq": "2100000290698",
+          "previousSeq": "2100000243402",
+          "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243402",
+          "detailStatus": "PENDING",
+          "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+        }
+      ],
+      "checks": [],
+      "detailUpdates": [],
+      "newStandards": [],
+      "pendingDetailCount": 5,
+      "reusedToday": 0
+    },
     {
       "date": "2026-12-29",
       "checkedAt": "2026-12-29T17:22:16+09:00",
@@ -46837,6 +46962,95 @@
       "seq": "2100000290482",
       "previousSeq": "2100000216276",
       "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216276",
+      "detailStatus": "PENDING",
+      "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+    },
+    "NFPC_505:2100000290660": {
+      "scope": "NFPC",
+      "code": "NFPC_505",
+      "title": "무선통신보조설비의 화재안전성능기준",
+      "status": "FOUND",
+      "revisionType": "일부개정",
+      "announceDate": "2026.12.24",
+      "effectiveDate": "2026.12.24",
+      "changedFields": [
+        "seq",
+        "noticeNo",
+        "announceDate",
+        "effectiveDate"
+      ],
+      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290660",
+      "kind": "VERSION_CHANGE",
+      "seq": "2100000290660",
+      "previousSeq": "2100000278542",
+      "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278542",
+      "detailStatus": "PENDING",
+      "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+    },
+    "NFPC_607:2100000290710": {
+      "scope": "NFPC",
+      "code": "NFPC_607",
+      "title": "전기저장시설의 화재안전성능기준",
+      "status": "FOUND",
+      "revisionType": "일부개정",
+      "announceDate": "2026.12.24",
+      "effectiveDate": "2026.12.24",
+      "changedFields": [
+        "seq",
+        "noticeNo",
+        "announceDate",
+        "effectiveDate"
+      ],
+      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290710",
+      "kind": "VERSION_CHANGE",
+      "seq": "2100000290710",
+      "previousSeq": "2100000278596",
+      "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278596",
+      "detailStatus": "PENDING",
+      "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+    },
+    "NFTC_505:2100000216276": {
+      "scope": "NFTC",
+      "code": "NFTC_505",
+      "title": "무선통신보조설비의 화재안전기술기준",
+      "status": "FOUND",
+      "revisionType": "제정",
+      "announceDate": "2022.12.01",
+      "effectiveDate": "2022.12.01",
+      "changedFields": [
+        "seq",
+        "noticeNo",
+        "announceDate",
+        "effectiveDate",
+        "revisionType"
+      ],
+      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216276",
+      "kind": "VERSION_CHANGE",
+      "seq": "2100000216276",
+      "previousSeq": "2100000290482",
+      "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290482",
+      "detailStatus": "PENDING",
+      "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
+    },
+    "NFTC_607:2100000290698": {
+      "scope": "NFTC",
+      "code": "NFTC_607",
+      "title": "전기저장시설의 화재안전기술기준",
+      "status": "FOUND",
+      "revisionType": "일부개정",
+      "announceDate": "2026.12.24",
+      "effectiveDate": "2026.12.24",
+      "changedFields": [
+        "seq",
+        "noticeNo",
+        "announceDate",
+        "effectiveDate"
+      ],
+      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290698",
+      "kind": "VERSION_CHANGE",
+      "seq": "2100000290698",
+      "previousSeq": "2100000243402",
+      "previousUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243402",
       "detailStatus": "PENDING",
       "reason": "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다."
     }
