@@ -1,5 +1,6 @@
 import difflib
 import html
+from html.parser import HTMLParser
 import hashlib
 import json
 import os
@@ -323,13 +324,11 @@ def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, An
     if ids != {str(seq)} or not good:
         return None
     body = [line for value in find_values(doc, "조문내용") for line in text_values(value)]
-    if not body:
-        return None
     for key in ("부칙내용", "별표내용"):
         for value in find_values(doc, key):
             body.extend(text_values(value))
     reasons = []
-    for key in ("제개정이유내용", "제개정이유", "제개정문"):
+    for key in ("제개정이유내용", "제개정이유", "개정문내용", "제개정문"):
         for value in find_values(doc,key):
             reasons.extend(text_values(value))
     return {"body":body, "reason":"\n".join(reasons)[:3000]}
@@ -355,29 +354,137 @@ def compare_details(before: List[str], after: List[str]) -> List[Dict[str,str]]:
     return blocks
 
 
+def revision_reason_url(seq: str) -> str:
+    if not re.fullmatch(r"[0-9]+", str(seq or "")):
+        return ""
+    return f"https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq={seq}&chrClsCd=&urlMode=admRulRvsInfoR"
+
+
+class RevisionText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.hidden = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "noscript"):
+            self.hidden += 1
+        if not self.hidden and tag in ("br","p","div","li","tr","h1","h2","h3","h4","section"):
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "noscript") and self.hidden:
+            self.hidden -= 1
+        if not self.hidden and tag in ("p","div","li","tr","section"):
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+
+def parse_revision_reason(source: str, change: Dict[str, Any]) -> str:
+    # Public reason pages may be wrappers, failures, or historic versions.
+    # Require the named code, exact title, notice/date and actual reason section.
+    parser = RevisionText()
+    try:
+        parser.feed(source)
+    except Exception:
+        return ""
+    raw = "".join(parser.parts)
+    norm = unicodedata.normalize("NFKC", raw)
+    compact = re.sub(r"\s+", "", norm)
+    expected_title = re.sub(r"\s+", "", str(change.get("title","")))
+    code = change.get("code","").replace("_","")
+    # Exact suffix boundary prevents 103A being mistaken for 103.
+    if not re.search(re.escape(code)+r"(?![0-9A-Z])",compact):
+        return ""
+    notice = str(change.get("noticeNo",""))
+    if not expected_title or expected_title not in compact or code not in compact or not notice or notice not in compact:
+        return ""
+    date = normalize_date(change.get("effectiveDate"))
+    m = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})",date)
+    if not m:
+        return ""
+    date_pattern = r"시행\s*"+m[1]+r"\s*\.\s*0?"+str(int(m[2]))+r"\s*\.\s*0?"+str(int(m[3]))+r"\s*\."
+    if not re.search(date_pattern,norm):
+        return ""
+    # Take text below the real diamond-marked reason heading; a navigation label alone is insufficient.
+    marker = re.search(r"[◇◆]\s*제(?:정)?\s*[ㆍᆞ·.]?\s*개정\s*이유",norm)
+    if not marker:
+        return ""
+    result = norm[marker.start():]
+    result = re.split(r"(?m)^\s*(?:개정문\s*보기|개정문\s*다운로드|개인정보처리방침|저작권정책|국가법령정보센터\s*이용안내|닫기)\s*$",result,maxsplit=1)[0]
+    result = "\n".join(" ".join(line.split()) for line in result.splitlines() if line.strip())
+    return result[:4000] if len(result) > 35 else ""
+
+
+def fetch_revision_reason(change: Dict[str, Any]) -> str:
+    url = revision_reason_url(change.get("seq",""))
+    if not url or not change.get("noticeNo"):
+        return ""
+    try:
+        req = urllib.request.Request(url,headers={"User-Agent":"NFPC-NFTC-Monitor/3.0","Accept":"text/html"})
+        with urllib.request.urlopen(req,timeout=TIMEOUT) as resp:
+            dest = urllib.parse.urlparse(resp.geturl())
+            if dest.scheme != "https" or dest.hostname != "www.law.go.kr" or urllib.parse.parse_qs(dest.query).get("admRulSeq") != [str(change["seq"])]:
+                return ""
+            charset = resp.headers.get_content_charset() or "utf-8"
+            source = resp.read(2_500_000).decode(charset,errors="replace")
+        return parse_revision_reason(source,change)
+    except Exception as exc:
+        print(f"[{change.get('code','')}] 제·개정이유 페이지 조회 실패: {type(exc).__name__}",flush=True)
+        return ""
+
+
 def enrich_change(change: Dict[str, Any]) -> Dict[str, Any]:
     std = {"code":change["code"],"title":change["title"]}
+    change["reasonUrl"] = revision_reason_url(change.get("seq",""))
+    # Official amendment reason is independent of availability of the two clause bodies.
     old = fetch_version_detail(change.get("previousSeq",""),std)
     new = fetch_version_detail(change.get("seq",""),std)
+    reason = (new or {}).get("reason") or ""
+    if reason:
+        change.update(officialReason=reason,reasonStatus="CONFIRMED",reasonSource="OFFICIAL_API")
+    elif not change.get("officialReason") or change.get("reasonSource") == "USER_SCREENSHOT":
+        reason = fetch_revision_reason(change)
+        if reason:
+            change.update(officialReason=reason,reasonStatus="CONFIRMED",reasonSource="OFFICIAL_PAGE")
+        elif not change.get("officialReason"):
+            change["reasonStatus"] = "PENDING"
     if not old or not new or not old["body"] or not new["body"]:
-        change["detailStatus"] = "PENDING"
-        change["reason"] = ((new or {}).get("reason") or "공식 개정 조문을 아직 모두 불러오지 못했습니다. 원문 대조를 재시도합니다.")
+        if change.get("detailStatus") not in ("COMPARED","NO_TEXT_DIFF"):
+            change["detailStatus"] = "PENDING"
+            change["reason"] = "개정 전·후 조문 원문 조회 대기. 공식 제·개정이유는 별도로 표시합니다."
+        print(f"[{change['code']}] detail: 이전본문={'OK' if old and old['body'] else '미확인'}; 신규본문={'OK' if new and new['body'] else '미확인'}; 제개정이유={change.get('reasonStatus','PENDING')}",flush=True)
         return change
     blocks = compare_details(old["body"],new["body"])
     change["detailStatus"] = "COMPARED" if blocks else "NO_TEXT_DIFF"
     change["detailCount"] = len(blocks)
     change["detail"] = blocks[:12]
-    change["reason"] = (new.get("reason") or ("공식 이전·신규 조문을 비교했습니다." if blocks else "제공된 조문·부칙·별표 내용에는 차이가 없습니다.")) + "\n이미지·첨부파일 변경은 공식 원문에서 별도 확인하세요."
+    change["reason"] = ("공식 이전·신규 조문을 비교했습니다." if blocks else "제공된 조문·부칙·별표 내용에는 차이가 없습니다.") + "\n이미지·첨부파일 변경은 공식 원문에서 별도 확인하세요."
     return change
+
 
 VERSION_FIELDS = ("noticeNo", "announceDate", "effectiveDate", "revisionType")
 
 
 def last_verified(prev: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     prev = prev or {}
+    if prev.get("versionConflict") and prev.get("lastVerified"):
+        return prev["lastVerified"]
     if prev.get("status") == "FOUND" and prev.get("identityVerified") is True:
         return {key: prev.get(key, "") for key in (*VERSION_FIELDS, "seq", "sourceHash", "checkedAt", "htmlUrl")}
     return prev.get("lastVerified") or {}
+
+
+def older_version(baseline: Dict[str, Any], cur: Dict[str, Any]) -> bool:
+    """Reject backwards dated versions, not merely a smaller arbitrary sequence number."""
+    if not baseline or not cur.get("seq") or cur.get("seq") == baseline.get("seq"):
+        return False
+    dates = [(normalize_date(baseline.get(k)), normalize_date(cur.get(k))) for k in ("announceDate","effectiveDate")]
+    pairs = [(a,b) for a,b in dates if re.fullmatch(r"\d{4}\.\d{2}\.\d{2}",a) and re.fullmatch(r"\d{4}\.\d{2}\.\d{2}",b)]
+    return bool(pairs) and all(b <= a for a,b in pairs) and any(b < a for a,b in pairs)
 
 
 def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[str, List[str]]:
@@ -388,6 +495,8 @@ def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[s
         return "", []  # Initial verification is not evidence of a new publication.
     if cur.get("seq") != baseline.get("seq"):
         fields = [k for k in VERSION_FIELDS if (baseline.get(k) or "") != (cur.get(k) or "")]
+        if older_version(baseline, cur):
+            return "ROLLBACK", ["seq", *fields]
         if fields and cur.get("noticeNo") and cur.get("effectiveDate"):
             return "VERSION_CHANGE", ["seq", *fields]
         return "REVIEW", ["seq"]
@@ -464,7 +573,10 @@ def collect_scope(scope: str, standards: List[Dict[str, Any]], items: Optional[L
     for std in standards:
         item, _ = match_standard(items, std)
         if item is not None and title_identity(item)[1] == {std["code"]}:
-            results[std["code"]] = build_snapshot(std,item)
+            cur = build_snapshot(std,item)
+            # A stale batch item merits one exact-name lookup, not acceptance as the latest.
+            if not older_version(last_verified((previous or {}).get(std["code"])),cur):
+                results[std["code"]] = cur
     if results:
         print(f"[{scope}] batch verified {len(results)}/{len(standards)}",flush=True)
     # Scheduled recovery after a partial check: today's verified standards already count toward
@@ -475,7 +587,7 @@ def collect_scope(scope: str, standards: List[Dict[str, Any]], items: Optional[L
             if code in results:
                 continue
             baseline = last_verified((previous or {}).get(code))
-            if baseline.get("seq") and str(baseline.get("checkedAt","")).startswith(TODAY):
+            if not (previous or {}).get(code,{}).get("versionConflict") and baseline.get("seq") and str(baseline.get("checkedAt","")).startswith(TODAY):
                 results[code] = {**baseline, "code":code,"title":std["title"],"status":"FOUND",
                                  "identityVerified":True,"error":"","reusedToday":True}
 
@@ -525,7 +637,7 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
         record = {
             "scope": scope, "code": code, "title": std.get("title", ""), "status": cur["status"],
             "revisionType": cur.get("revisionType", ""), "announceDate": cur.get("announceDate", ""),
-            "effectiveDate": cur.get("effectiveDate", ""), "changedFields": fields, "url": cur.get("htmlUrl", "")
+            "effectiveDate": cur.get("effectiveDate", ""), "noticeNo": cur.get("noticeNo", ""), "changedFields": fields, "url": cur.get("htmlUrl", "")
         }
         if code in added_codes:
             checks.append({**record,"kind":"NEW_STANDARD","reason":"공식 목록과 기준번호 재조회로 새 기준을 확인하여 감시목록에 추가했습니다."})
@@ -534,6 +646,13 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
             if prior:
                 cur["lastVerified"] = prior
             checks.append({**record, "kind": "LOOKUP", "reason": cur["error"]})
+        elif kind == "ROLLBACK":
+            prior = last_verified(prev)
+            reason = "앞서 감지한 버전보다 과거 시행·발령일의 문서가 재조회되었습니다. 최신본 확인 필요(개정 집계 제외)."
+            cur.update(versionConflict=True,lastVerified=prior,error=reason)
+            stats["review"] += 1
+            checks.append({**record,"kind":"REVIEW","versionConflict":True,"seq":cur["seq"],
+                           "previousSeq":prior["seq"],"previousUrl":official_url(prior["seq"]),"reason":reason})
         elif kind == "REVIEW":
             stats["review"] += 1
             checks.append({**record, "kind": kind, "reason": "검색 결과가 달라져 공식 원문 대조가 필요합니다. 개정으로 집계하지 않았습니다."})
@@ -541,7 +660,8 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
             stats["changed"] += 1
             prior = last_verified(prev)
             changes.append({**record, "kind": kind, "seq":cur["seq"], "previousSeq":prior["seq"],
-                            "previousUrl":official_url(prior["seq"]), "detailStatus":"PENDING"})
+                            "previousUrl":official_url(prior["seq"]), "previousEffectiveDate":prior.get("effectiveDate",""),
+                            "previousAnnounceDate":prior.get("announceDate",""), "detailStatus":"PENDING", "reasonStatus":"PENDING"})
     return latest, changes, checks, stats
 
 def post_webhook(record: Dict[str, Any]) -> bool:
@@ -557,23 +677,26 @@ def post_webhook(record: Dict[str, Any]) -> bool:
         "content": f"🔔 **[{record['date']}]** 점검 결과: **{record['result']}** ({record['summary']})"
     }
 
-    events = record.get("changes", []) + record.get("detailUpdates", [])
+    events = record.get("changes", []) + record.get("detailUpdates", []) + [c for c in record.get("checks",[]) if c.get("versionConflict")]
     if record.get("newStandards"):
         payload_dict["content"] += "\n신규 감시 기준: " + ", ".join(c["code"].replace("_"," ") for c in record["newStandards"])
     embeds = []
     for c in events:
-        reason = c.get("reason","")
+        reason = c.get("officialReason") or c.get("reason","")
         detail_lines = []
         for block in c.get("detail",[])[:3]:
             detail_lines.append(block["type"]+"\n이전: "+block["before"][:160]+"\n변경: "+block["after"][:160])
         reason = ("\n".join(detail_lines)+"\n"+reason).strip() if detail_lines else reason
         if c.get("detailStatus") == "PENDING":
             reason += "\n상세 조문 대조 미완료"
-        embed = {"title":f"[{c['code'].replace('_',' ')}] {c['title']}"[:256],
+        tag = "구버전 재조회" if c.get("versionConflict") else "제·개정이유 확인" if c.get("officialReason") else "원문 확인 대기"
+        embed = {"title":f"[{tag} · {c['code'].replace('_',' ')}] {c['title']}"[:256],
                  "color":3447003, "fields":[
                      {"name":"시행일","value":c.get("effectiveDate") or "-", "inline":True},
                      {"name":"개정 전·후 / 이유","value":(reason or "개정 원문 확인 필요")[:1024]}]}
-        if c.get("url"):
+        if c.get("reasonUrl") and not c.get("versionConflict"):
+            embed["url"] = c["reasonUrl"]
+        elif c.get("url"):
             embed["url"] = c["url"]
         embeds.append(embed)
     # Discord counts embed characters across a message. Four short embeds stay below 6000.
@@ -617,12 +740,19 @@ def main() -> None:
     pending.update(new_events)
     CONSECUTIVE_ERRORS = 0
     for key, change in list(pending.items()):
+        before = (change.get("detailStatus"),change.get("reasonStatus"),change.get("officialReason"))
+        # Fill the notice number from the matching source version; never from a different version.
+        row = (nfpc_latest if change["scope"]=="NFPC" else nftc_latest).get(change["code"],{})
+        candidate = row if row.get("seq")==change.get("seq") else last_verified(row)
+        if candidate.get("seq")==change.get("seq") and candidate.get("noticeNo"):
+            change["noticeNo"] = candidate["noticeNo"]
         result = enrich_change(change)
+        after = (result.get("detailStatus"),result.get("reasonStatus"),result.get("officialReason"))
         if key in new_events:
             new_events[key].update(result)
-        elif result.get("detailStatus") != "PENDING":
-            detail_updates.append(result)
-        if result.get("detailStatus") != "PENDING":
+        elif after != before and (result.get("officialReason") or result.get("detailStatus") != "PENDING"):
+            detail_updates.append(dict(result))
+        if result.get("detailStatus") != "PENDING" and result.get("reasonStatus") == "CONFIRMED":
             pending.pop(key,None)
     data["pendingDetails"] = pending
     
@@ -637,13 +767,13 @@ def main() -> None:
         state.append(f"신규 기준 {len(new_standards)}개 등록")
     if totals["review"] or pending:
         state.append("원문 대조 필요")
-    state.append("공식 버전 변경 감지" if all_changes else
+    state.append("신규 버전 감지" if all_changes else
                  "확인된 항목에서 변경 미감지" if totals["found"] else "변경 여부 확인 불가")
     result = " · ".join(state)
     summary = (
         ("오늘 누적 " if totals["reusedToday"] else "") + f"확인 {totals['found']}/{totals['total']} · 미확인 {incomplete} "
         f"(일치 문서 없음 {totals['notFound']}, 조회 오류 {totals['error']}, 미조회 {totals['skipped']}) "
-        f"· 버전 변경 {len(all_changes)} · 원문 대조 {totals['review']} · 상세 대기 {len(pending)}"
+        f"· 신규 버전 감지 {len(all_changes)} · 원문 대조 {totals['review']} · 상세 대기 {len(pending)}"
         + (f" · 앞선 오늘 조회 재사용 {totals['reusedToday']}개" if totals["reusedToday"] else "")
     )
 
@@ -689,3 +819,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
