@@ -43,3 +43,10 @@ test("outdated or legacy runs are not presented as fresh verified changes",()=>{
   const r=M.overview(rows,data.records[0],"2026-12-01",Date.parse("2026-12-13"));
   assert.ok(r.warning);assert.match(r.label,/36시간/);
 });
+
+
+test("rollback hides stale date as current and reason link is safe",()=>{
+  const [x]=M.build([], [defs[0]], {nftc:{NFTC_103:{...found,versionConflict:true,lastVerified:{...found,seq:"2100000290482"}}}}, {checks:[{kind:"REVIEW",code:"NFTC_103"}]});
+  assert.equal(x.status,"REVIEW");assert.equal(x.effectiveDate,"");assert.equal(x.source,"");assert.ok(x.prior);
+  assert.equal(M.reasonUrl("garbage"),"");assert.match(M.reasonUrl("2100000290710"),/urlMode=admRulRvsInfoR/);
+});
