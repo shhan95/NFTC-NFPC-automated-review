@@ -314,6 +314,18 @@ def text_values(value: Any) -> List[str]:
     return []
 
 
+def deduplicate_reason(reason: str) -> str:
+    # Official API sometimes includes the same whole reason block in multiple fields.
+    # Never deduplicate individual lines: repeated statutory wording may be intentional.
+    lines = [line.strip() for line in reason.splitlines() if line.strip()]
+    if not lines:
+        return ""
+    for width in range(1, len(lines)//2 + 1):
+        if len(lines) % width == 0 and lines == lines[:width] * (len(lines)//width):
+            return "\n".join(lines[:width])
+    return "\n".join(lines)
+
+
 def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if not re.fullmatch(r"[0-9]+", str(seq or "")):
         return None
@@ -338,7 +350,7 @@ def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, An
     for key in ("제개정이유내용", "제개정이유", "개정문내용", "제개정문"):
         for value in find_values(doc,key):
             reasons.extend(text_values(value))
-    return {"body":body, "reason":"\n".join(reasons)[:3000]}
+    return {"body":body, "reason":deduplicate_reason("\n".join(reasons))[:3000]}
 
 
 def compare_details(before: List[str], after: List[str]) -> List[Dict[str,str]]:
@@ -423,7 +435,7 @@ def parse_revision_reason(source: str, change: Dict[str, Any]) -> str:
     result = norm[marker.start():]
     result = re.split(r"(?m)^\s*(?:개정문\s*보기|개정문\s*다운로드|개인정보처리방침|저작권정책|국가법령정보센터\s*이용안내|닫기)\s*$",result,maxsplit=1)[0]
     result = "\n".join(" ".join(line.split()) for line in result.splitlines() if line.strip())
-    return result[:4000] if len(result) > 35 else ""
+    return deduplicate_reason(result)[:4000] if len(result) > 35 else ""
 
 
 def fetch_revision_reason(change: Dict[str, Any]) -> str:
@@ -450,7 +462,7 @@ def enrich_change(change: Dict[str, Any]) -> Dict[str, Any]:
     # Official amendment reason is independent of availability of the two clause bodies.
     old = fetch_version_detail(change.get("previousSeq",""),std)
     new = fetch_version_detail(change.get("seq",""),std)
-    reason = (new or {}).get("reason") or ""
+    reason = deduplicate_reason((new or {}).get("reason") or "")
     if reason:
         change.update(officialReason=reason,reasonStatus="CONFIRMED",reasonSource="OFFICIAL_API")
     elif not change.get("officialReason") or change.get("reasonSource") == "USER_SCREENSHOT":
@@ -469,7 +481,7 @@ def enrich_change(change: Dict[str, Any]) -> Dict[str, Any]:
     change["detailStatus"] = "COMPARED" if blocks else "NO_TEXT_DIFF"
     change["detailCount"] = len(blocks)
     change["detail"] = blocks[:12]
-    change["reason"] = ("공식 이전·신규 조문을 비교했습니다." if blocks else "제공된 조문·부칙·별표 내용에는 차이가 없습니다.") + "\n이미지·첨부파일 변경은 공식 원문에서 별도 확인하세요."
+    change["reason"] = ("공식 이전·신규 조문 비교 결과의 일부 변경 구간 미리보기입니다. 변경 조문 전체 목록이 아닙니다." if blocks else "제공된 조문·부칙·별표 내용에는 차이가 없습니다.") + "\n이미지·첨부파일 변경은 공식 원문에서 별도 확인하세요."
     return change
 
 
@@ -671,64 +683,129 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
                             "previousAnnounceDate":prior.get("announceDate",""), "detailStatus":"PENDING", "reasonStatus":"PENDING"})
     return latest, changes, checks, stats
 
-def post_webhook(record: Dict[str, Any]) -> bool:
+def amendment_key(event: Dict[str, Any]) -> str:
+    return f"{event.get('code','')}:{event.get('seq','')}"
+
+
+def confirmed_amendment(event: Dict[str, Any]) -> bool:
+    # A list hit or rollback is not an amendment. Exact official reason and body
+    # identity must have been verified before a version may enter the alert ledger.
+    return bool(event.get("kind") == "VERSION_CHANGE" and not event.get("versionConflict")
+                and event.get("seq") and event.get("previousSeq") and event["seq"] != event["previousSeq"]
+                and event.get("noticeNo") and event.get("effectiveDate")
+                and "개정" in event.get("revisionType", "")
+                and event.get("reasonStatus") == "CONFIRMED"
+                and event.get("reasonSource") in ("OFFICIAL_API", "OFFICIAL_PAGE")
+                and event.get("officialReason")
+                and event.get("detailStatus") in ("COMPARED", "NO_TEXT_DIFF"))
+
+
+def confirmed_events(record: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [e for e in record.get("changes", []) + record.get("detailUpdates", []) if confirmed_amendment(e)]
+
+
+def daily_amendments(data: Dict[str, Any], events: List[Dict[str, Any]], day: str):
+    """First official confirmation per code/version; same-day cumulative view, one alert per new confirmation."""
+    dates = dict(data.get("confirmedAmendmentDates", {}))
+    first_seen = {}
+    previous_dates = set()
+    daily = {}
+    for record in reversed(data.get("records", [])):
+        date = record.get("date", "")
+        if date and date < day:
+            previous_dates.add(date)
+        for e in record.get("changes", []):
+            if e.get("seq") and e.get("code"):
+                first_seen.setdefault(amendment_key(e), date)
+        for e in confirmed_events(record):
+            key = amendment_key(e)
+            date_first = dates.setdefault(key, date)
+            if date == day and date_first == day:
+                daily[key] = {**e, "detectedDate": first_seen.get(key) or date, "confirmedDate": day}
+    outbox = dict(data.get("notificationOutbox", {}))
+    newly = []
+    for event in events:
+        if not confirmed_amendment(event):
+            continue
+        key = amendment_key(event)
+        current = {**event, "officialReason":deduplicate_reason(event["officialReason"]),
+                   "detectedDate":first_seen.get(key) or day, "confirmedDate":day}
+        if key not in dates:
+            dates[key] = day
+            newly.append(current)
+            outbox[key] = current
+        if dates[key] == day:
+            daily[key] = current
+    data["confirmedAmendmentDates"] = dates
+    data["notificationOutbox"] = outbox
+    # If yesterday was missed entirely, use the most recent actual observation instead.
+    return list(daily.values()), newly, max(previous_dates, default="")
+
+
+def post_webhook(record: Dict[str, Any], events: Optional[List[Dict[str, Any]]] = None) -> bool:
+    events = [e for e in (events if events is not None else record.get("newAmendments", [])) if confirmed_amendment(e)]
+    if not events:
+        print("디스코드 알림 생략: 전일 대비 새로 확인된 개정 없음",flush=True)
+        return True
     if not ALERT_WEBHOOK_URL:
-        print("\n⚠️ 알림 실패: 깃허브 Secret에 'ALERT_WEBHOOK_URL'이 없습니다!")
+        print("디스코드 알림 실패: 깃허브 Secret에 ALERT_WEBHOOK_URL 없음",flush=True)
         return False
-        
-    target_url = ALERT_WEBHOOK_URL
-    if target_url.endswith("/slack"):
-        target_url = target_url[:-6]
-
-    payload_dict = {
-        "content": f"🔔 **[{record['date']}]** 점검 결과: **{record['result']}** ({record['summary']})"
-    }
-
-    events = record.get("changes", []) + record.get("detailUpdates", []) + [c for c in record.get("checks",[]) if c.get("versionConflict")]
-    if record.get("newStandards"):
-        payload_dict["content"] += "\n신규 감시 기준: " + ", ".join(c["code"].replace("_"," ") for c in record["newStandards"])
+    target_url = ALERT_WEBHOOK_URL[:-6] if ALERT_WEBHOOK_URL.endswith("/slack") else ALERT_WEBHOOK_URL
+    # Each confirmed event contains the authoritative reason first, with a source link.
     embeds = []
     for c in events:
-        reason = c.get("officialReason") or c.get("reason","")
-        detail_lines = []
-        for block in c.get("detail",[])[:3]:
-            detail_lines.append(block["type"]+"\n이전: "+block["before"][:160]+"\n변경: "+block["after"][:160])
-        reason = ("\n".join(detail_lines)+"\n"+reason).strip() if detail_lines else reason
-        if c.get("detailStatus") == "PENDING":
-            reason += "\n상세 조문 대조 미완료"
-        tag = "구버전 재조회" if c.get("versionConflict") else "제·개정이유 확인" if c.get("officialReason") else "원문 확인 대기"
-        embed = {"title":f"[{tag} · {c['code'].replace('_',' ')}] {c['title']}"[:256],
-                 "color":3447003, "fields":[
-                     {"name":"시행일","value":c.get("effectiveDate") or "-", "inline":True},
-                     {"name":"개정 전·후 / 이유","value":(reason or "개정 원문 확인 필요")[:1024]}]}
-        if c.get("reasonUrl") and not c.get("versionConflict"):
-            embed["url"] = c["reasonUrl"]
-        elif c.get("url"):
-            embed["url"] = c["url"]
-        embeds.append(embed)
-    # Discord counts embed characters across a message. Four short embeds stay below 6000.
-    payloads = [dict(payload_dict,embeds=embeds[:4])] if embeds else [payload_dict]
-    for offset in range(4,len(embeds),4):
-        payloads.append({"content":"개정 상세 계속 · "+record["date"],"embeds":embeds[offset:offset+4]})
-    for entry in payloads:
-        req = urllib.request.Request(target_url, data=json.dumps(entry,ensure_ascii=False).encode("utf-8"),
-             headers={"Content-Type":"application/json; charset=utf-8","User-Agent":"Mozilla/5.0"},method="POST")
+        reason = deduplicate_reason(c["officialReason"])
+        if len(reason)>1024:
+            reason=reason[:980]+"… (전체 내용은 공식 원문)"
+        fields = [
+            {"name":"개정 전 시행일 → 개정 시행일","value":(c.get("previousEffectiveDate") or "-")+" → "+c["effectiveDate"],"inline":False},
+            {"name":"발령번호","value":c["noticeNo"],"inline":True},
+            {"name":"최초 확인일","value":c.get("confirmedDate") or record["date"],"inline":True},
+            {"name":"공식 제·개정이유 및 주요내용","value":reason,"inline":False}]
+        embeds.append({"title":f"[개정 · {c['code'].replace('_',' ')}] {c['title']}"[:256],
+                       "color":3447003,"fields":fields,"url":c.get("reasonUrl") or c.get("url")})
+    # Keep each message well below Discord's 6000 total character limit.
+    for offset in range(0,len(embeds),3):
+        payload={"content":f"🔔 **[소방기준 개정]** 새로 확인된 개정 {len(events)}건 · {record['date']}",
+                 "embeds":embeds[offset:offset+3]}
+        req = urllib.request.Request(target_url, data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type":"application/json; charset=utf-8","User-Agent":"Mozilla/5.0"},method="POST")
         try:
             with urllib.request.urlopen(req,timeout=12) as resp:
                 resp.read()
         except Exception as exc:
             print(f"디스코드 알림 전송 실패: {type(exc).__name__}",flush=True)
             return False
-        if len(payloads)>1:
+        if offset+3<len(embeds):
             time.sleep(1)
     print("디스코드 알림 전송 성공!",flush=True)
     return True
 
+
+def notify_saved(data: Dict[str, Any]) -> bool:
+    records=data.get("records",[])
+    if not records:
+        return False
+    outbox=data.get("notificationOutbox",{})
+    # Successful batches are acknowledged individually so a failed later notice
+    # does not resend acknowledged versions on the next successful run.
+    events=list(outbox.items())
+    if not events:
+        return post_webhook(records[0],[])
+    for key,event in events:
+        if not post_webhook(records[0],[event]):
+            return False
+        outbox.pop(key,None)
+        data["notificationOutbox"]=outbox
+        save_json("data.json",data)
+    return True
+
+
 def main() -> None:
     global CONSECUTIVE_ERRORS
     if "--notify-only" in __import__("sys").argv:
-        records = load_json("data.json",{}).get("records",[])
-        if not records or not post_webhook(records[0]):
+        data = load_json("data.json",{})
+        if not notify_saved(data):
             raise SystemExit("Discord notification failed")
         return
     if not LAWGO_OC:
@@ -766,21 +843,17 @@ def main() -> None:
     checks = nfpc_checks + nftc_checks
     totals = {key: nfpc_stats[key] + nftc_stats[key] for key in nfpc_stats}
     incomplete = totals["total"] - totals["found"]
-    state = []
-    if incomplete:
-        state.append("일부 조회 미확인")
     new_standards = [entry for entry in checks if entry.get("kind") == "NEW_STANDARD"]
-    if new_standards:
-        state.append(f"신규 기준 {len(new_standards)}개 등록")
-    if totals["review"] or pending:
-        state.append("원문 대조 필요")
-    state.append("신규 버전 감지" if all_changes else
-                 "확인된 항목에서 변경 미감지" if totals["found"] else "변경 여부 확인 불가")
-    result = " · ".join(state)
+    daily, newly, comparison_date = daily_amendments(data, all_changes + detail_updates, TODAY)
+    result = "개정" if daily else "신규 개정 미감지"
+    # Operational check failures are independent of amendment labels and alerts.
+    if incomplete:
+        result += " · 일부 조회 미완료"
+    comparison_note = f"비교 기준 {comparison_date}" if comparison_date else "비교 기준일 미확보"
     summary = (
-        ("오늘 누적 " if totals["reusedToday"] else "") + f"확인 {totals['found']}/{totals['total']} · 미확인 {incomplete} "
-        f"(일치 문서 없음 {totals['notFound']}, 조회 오류 {totals['error']}, 미조회 {totals['skipped']}) "
-        f"· 신규 버전 감지 {len(all_changes)} · 원문 대조 {totals['review']} · 상세 대기 {len(pending)}"
+        ("오늘 누적 " if totals["reusedToday"] else "") + f"조회 {totals['found']}/{totals['total']} · 미조회 {incomplete} "
+        f"· 전일 대비 개정 {len(daily)}건 · 이번 조회 신규 확인 {len(newly)}건 · {comparison_note}"
+        f" · 조회 보류 {totals['review']} · 상세 대기 {len(pending)}"
         + (f" · 앞선 오늘 조회 재사용 {totals['reusedToday']}개" if totals["reusedToday"] else "")
     )
 
@@ -792,6 +865,10 @@ def main() -> None:
         "summary": summary,
         "stats": {"nfpc": nfpc_stats, "nftc": nftc_stats},
         "changes": all_changes,
+        "comparisonDate": comparison_date,
+        "dailyAmendments": daily,
+        "newAmendments": newly,
+        "pendingDetailCodes": sorted({e.get("code","") for e in pending.values()}),
         "checks": checks,
         "detailUpdates": detail_updates,
         "newStandards": new_standards,
@@ -821,7 +898,7 @@ def main() -> None:
             if c.get("reason"):
                 print(f"💡 개정이유: {c['reason'][:200]}...")
 
-    if os.getenv("LAWGO_DEFER_NOTIFICATION") != "1" and not post_webhook(record):
+    if os.getenv("LAWGO_DEFER_NOTIFICATION") != "1" and not notify_saved(data):
         raise SystemExit("Discord notification failed")
 
 if __name__ == "__main__":

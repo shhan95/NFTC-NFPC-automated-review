@@ -50,3 +50,45 @@ test("rollback hides stale date as current and reason link is safe",()=>{
   assert.equal(x.status,"REVIEW");assert.equal(x.effectiveDate,"");assert.equal(x.source,"");assert.ok(x.prior);
   assert.equal(M.reasonUrl("garbage"),"");assert.match(M.reasonUrl("2100000290710"),/urlMode=admRulRvsInfoR/);
 });
+
+test("run 361 official reasons display only one identical full block and previews remain qualified",()=>{
+  const fixture=read("tests/run361.json");
+  assert.equal(fixture.record.detailUpdates.length,3);
+  for (const entry of fixture.record.detailUpdates) {
+    assert.equal(entry.reasonStatus,"CONFIRMED");
+    const reason=M.deduplicateReason(entry.officialReason);
+    assert.equal(reason.split("◇ 제ㆍ개정 이유").length,2);
+    assert.equal(reason.split("◇ 주요내용").length,2);
+    assert.equal(entry.officialReason,reason+"\n"+reason);
+    assert.match(M.detailPreviewNotice(entry),/변경 조문 전체 목록이 아니며/);
+  }
+  const entry=fixture.record.detailUpdates.find(x=>x.code==="NFTC_607");
+  assert.match(M.deduplicateReason(entry.officialReason),/1\.7\.1\.6/);
+  assert.match(M.detailPreviewNotice(entry),/미리보기/);
+  assert.equal(M.deduplicateReason("a\nb\na\nc"),"a\nb\na\nc");
+  assert.equal(M.recordInfo(fixture.record).changes,3);
+  assert.equal(M.recordInfo(fixture.record).label[1],"개정");
+  assert.equal(Object.keys(fixture.pendingDetails).length,1);
+});
+
+
+test("daily history labels only newly confirmed amendments and retains same-day cumulative comparison",()=>{
+  const f=read("tests/run361.json"), d=f.record.date;
+  const records=M.decorateRecords([
+    {date:"2026-12-31",checks:[],changes:[],detailUpdates:f.record.detailUpdates},
+    {date:d,checks:[],changes:[]},f.record,{date:"2026-12-29",checks:[],changes:[]}
+  ]);
+  assert.equal(M.recordInfo(records[0]).changes,0);
+  assert.equal(M.recordInfo(records[1]).changes,3);
+  assert.equal(M.recordInfo(records[2]).label[1],"개정");
+  assert.equal(records[2].comparisonDate,"2026-12-29");
+  assert.equal(M.recordInfo(records[0]).label[1],"신규 개정 미감지");
+  const candidate=Object.values(f.pendingDetails)[0];
+  assert.equal(M.confirmedAmendment(candidate),false);
+  assert.equal(M.confirmedAmendment(f.record.checks[0]),false);
+  const entry=f.record.detailUpdates[0];
+  const [amended]=M.build([{code:entry.code,title:entry.title}],[],{nfpc:{[entry.code]:{...found,seq:entry.seq}}},records[2]);
+  assert.equal(amended.status,"AMENDED");
+  assert.equal(M.filter([amended],"all","attention","").length,0);
+  assert.equal(M.filter([amended],"all","AMENDED","").length,1);
+});

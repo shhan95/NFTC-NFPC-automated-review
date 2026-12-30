@@ -50,14 +50,16 @@ jobs:
           python - <<'PYCODE'
           import json, os
           from datetime import datetime, timezone, timedelta
-          record = json.load(open("data.json", encoding="utf-8")).get("records", [{}])[0]
+          data = json.load(open("data.json", encoding="utf-8"))
+          record = data.get("records", [{}])[0]
           today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
           stats = record.get("stats", {})
           definitions = sum(len(json.load(open(f"standards_{scope}.json", encoding="utf-8"))["items"]) for scope in ("nfpc", "nftc"))
           total = sum(s.get("total", 0) for s in stats.values())
           found = sum(s.get("found", 0) for s in stats.values())
           skip = (os.environ["TRIGGER"] == "schedule" and record.get("date") == today
-                  and total == found == definitions and total > 0 and not record.get("pendingDetailCount"))
+                  and total == found == definitions and total > 0 and not record.get("pendingDetailCount")
+                  and not data.get("notificationOutbox"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("skip=" + str(skip).lower() + "\n")
           print("Skip repeat scheduled check:", skip)
@@ -66,6 +68,7 @@ jobs:
         if: steps.daily.outputs.skip != 'true'
         run: python scripts/check_updates.py
       - name: Commit & push (if changed)
+        id: save_record
         if: steps.daily.outputs.skip != 'true'
         run: |
           git config user.name "nfpc-nftc-bot"
@@ -81,3 +84,12 @@ jobs:
       - name: Send verified saved record to Discord
         if: steps.daily.outputs.skip != 'true'
         run: python scripts/check_updates.py --notify-only
+
+      - name: Save Discord delivery receipt
+        if: always() && steps.save_record.outcome == 'success' && steps.daily.outputs.skip == 'false'
+        run: |
+          if ! git diff --quiet -- data.json; then
+            git add data.json
+            git commit -m "Save Discord amendment delivery receipt"
+            git push origin HEAD:main
+          fi

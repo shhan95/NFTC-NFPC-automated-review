@@ -7,8 +7,8 @@
   <meta name="description" content="국가화재안전기준 NFPC·NFTC 자동 점검, 원문 조회 및 이력">
   <title>화재안전기준 관제 | NFPC · NFTC</title>
   <link rel="stylesheet" href="./style.css?v=20261213">
-  <script defer src="./monitor-model.js?v=20261230"></script>
-  <script defer src="./app.js?v=20261230"></script>
+  <script defer src="./monitor-model.js?v=20261230c"></script>
+  <script defer src="./app.js?v=20261230c"></script>
 </head>
 <body>
 <a class="skip" href="#registry">기준 목록으로 이동</a>
@@ -51,8 +51,8 @@
   <section class="metrics" aria-label="최근 점검 지표">
     <a class="metric" href="#registry" data-jump="all"><span class="metric-icon blue"><svg><use href="#i-book"/></svg></span><span><small>감시 기준</small><strong id="totalCount">—</strong><span class="metric-note" id="totalNote">NFPC · NFTC</span></span></a>
     <a class="metric" href="#registry" data-jump="FOUND"><span class="metric-icon mint"><svg><use href="#i-check"/></svg></span><span><small>조회 확인</small><strong id="foundCount">—</strong><span class="metric-note">문서가 확인된 기준</span></span></a>
-    <a class="metric" href="#registry" data-jump="attention"><span class="metric-icon amber"><svg><use href="#i-alert"/></svg></span><span><small>확인 필요</small><strong id="attentionCount">—</strong><span class="metric-note" id="attentionNote">오류 · 미조회 · 원문 대조</span></span></a>
-    <a class="metric" href="#history" data-latest><span class="metric-icon violet"><svg><use href="#i-diff"/></svg></span><span><small>신규 버전 감지</small><strong id="changeCount">—</strong><span class="metric-note">최근 점검 · 원문 대조 별도</span></span></a>
+    <a class="metric" href="#registry" data-jump="attention"><span class="metric-icon amber"><svg><use href="#i-alert"/></svg></span><span><small>조회 보류</small><strong id="attentionCount">—</strong><span class="metric-note" id="attentionNote">개정 집계와 별도</span></span></a>
+    <a class="metric" href="#history" data-latest><span class="metric-icon violet"><svg><use href="#i-diff"/></svg></span><span><small>전일 대비 개정</small><strong id="changeCount">—</strong><span class="metric-note">공식 제·개정이유 확인 기준</span></span></a>
   </section>
   <div class="workspace">
     <section class="panel" id="registry" aria-labelledby="registryTitle">
@@ -63,7 +63,7 @@
         </div>
         <div class="filter-row">
           <label class="search"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="기준 번호 또는 기준명 검색" aria-label="기준 번호 또는 기준명 검색" autocomplete="off"></label>
-          <select id="statusFilter" aria-label="조회 상태"><option value="all">전체 상태</option><option value="FOUND">조회 확인</option><option value="attention">확인 필요 전체</option><option value="REVIEW">원문 대조</option><option value="NOT_FOUND">일치 문서 미확인</option><option value="ERROR">조회 오류</option><option value="SKIPPED">미조회</option></select>
+          <select id="statusFilter" aria-label="조회 상태"><option value="all">전체 상태</option><option value="FOUND">조회 확인</option><option value="AMENDED">개정</option><option value="attention">조회 보류 전체</option><option value="REVIEW">원문 대조</option><option value="NOT_FOUND">일치 문서 미확인</option><option value="ERROR">조회 오류</option><option value="SKIPPED">미조회</option></select>
         </div>
       </div>
       <div class="results-head"><span id="resultCount" aria-live="polite">불러오는 중</span><button type="button" class="text-button" id="resetFilters" hidden>필터 초기화</button></div>
@@ -71,7 +71,7 @@
       <div class="pagination" id="pagination" hidden><button type="button" id="prevPage">이전</button><span id="pageLabel"></span><button type="button" id="nextPage">다음</button></div>
     </section>
     <section class="panel history" id="history" aria-labelledby="historyTitle">
-      <div class="panel-head"><div><p class="eyebrow panel-label">02 &nbsp; ACTIVITY</p><h2 id="historyTitle">점검 이력</h2><p>개정 감지와 조회 문제를 구분해 확인하세요.</p></div></div>
+      <div class="panel-head"><div><p class="eyebrow panel-label">02 &nbsp; ACTIVITY</p><h2 id="historyTitle">점검 이력</h2><p>전일 대비 새로 확인된 개정의 공식 제·개정이유를 확인하세요.</p></div></div>
       <div class="history-list" id="logList" aria-busy="true"></div>
       <button id="moreLogs" class="text-button more" type="button" hidden>이력 더 보기</button>
       <button id="downloadBtn" class="download" type="button" disabled><svg><use href="#i-download"/></svg> 점검 이력 JSON 다운로드</button>

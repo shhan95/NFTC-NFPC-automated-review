@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 from unittest.mock import patch
 from scripts import check_updates as monitor
 
@@ -76,6 +78,62 @@ class MonitorTests(unittest.TestCase):
         with patch.object(monitor,"http_get_json",return_value={"result":"사용자 검증 실패"}):
             self.assertIsNone(monitor.fetch_version_detail(B["행정규칙일련번호"],STANDARD))
     
+    def test_deduplicate_run361_whole_blocks(self):
+        fixture=json.loads((Path(__file__).parent/"run361.json").read_text(encoding="utf8"))
+        for event in fixture["record"]["detailUpdates"]:
+            raw=event["officialReason"]
+            once=monitor.deduplicate_reason(raw)
+            self.assertEqual(raw,once+"\n"+once)
+            self.assertEqual(once.count("◇ 제ㆍ개정 이유"),1)
+            self.assertEqual(once.count("◇ 주요내용"),1)
+        self.assertEqual(monitor.deduplicate_reason("a\nb\na\nc"),"a\nb\na\nc")
+        
+    def test_daily_confirmed_and_no_realert_against_previous_day(self):
+        fixture=json.loads((Path(__file__).parent/"run361.json").read_text(encoding="utf8"))
+        latest=fixture["record"]
+        day=latest["date"]
+        data={"records":[latest,{"date":"2026-12-29","changes":[]}]}
+        daily,new,prior=monitor.daily_amendments(data,[],day)
+        self.assertEqual(len(daily),3)
+        self.assertEqual(new,[])
+        self.assertEqual(data["notificationOutbox"],{})
+        self.assertEqual(prior,"2026-12-29")
+        tomorrow="2026-12-31"
+        daily,new,prior=monitor.daily_amendments(data,latest["detailUpdates"],tomorrow)
+        self.assertEqual((len(daily),len(new),prior),(0,0,day))
+        candidate=next(iter(fixture["pendingDetails"].values()))
+        self.assertFalse(monitor.confirmed_amendment(candidate))
+        self.assertFalse(monitor.confirmed_amendment(latest["checks"][0]))
+        confirmed={**candidate,"reasonStatus":"CONFIRMED","reasonSource":"OFFICIAL_API",
+                   "officialReason":"공식 제·개정이유","detailStatus":"COMPARED"}
+        daily,new,prior=monitor.daily_amendments(data,[confirmed],tomorrow)
+        self.assertEqual(len(daily),1)
+        self.assertEqual(len(new),1)
+        self.assertEqual(len(data["notificationOutbox"]),1)
+        data["records"].insert(0,{"date":tomorrow,"changes":[confirmed]})
+        daily,new,_=monitor.daily_amendments(data,[confirmed],tomorrow)
+        self.assertEqual(len(daily),1)
+        self.assertEqual(new,[])
+        # Rechecks retain today's cumulative event, not repeat alert.
+        with patch.object(monitor,"post_webhook",return_value=False):
+            self.assertFalse(monitor.notify_saved(data))
+            self.assertEqual(len(data["notificationOutbox"]),1)
+        with patch.object(monitor,"post_webhook",return_value=True) as post, patch.object(monitor,"save_json"):
+            self.assertTrue(monitor.notify_saved(data))
+            self.assertEqual(len(post.call_args.args[1]),1)
+            self.assertEqual(data["notificationOutbox"],{})
+        with patch.object(monitor,"ALERT_WEBHOOK_URL",""),patch.object(monitor.urllib.request,"urlopen") as post:
+            self.assertTrue(monitor.post_webhook(latest,[]))
+            post.assert_not_called()
+
+    def test_unconfirmed_reason_metadata_and_no_previous_version_not_amendments(self):
+        fixture=json.loads((Path(__file__).parent/"run361.json").read_text(encoding="utf8"))
+        e=fixture["record"]["detailUpdates"][0]
+        self.assertTrue(monitor.confirmed_amendment(e))
+        for update in [{"reasonStatus":"PENDING"},{"reasonSource":"USER_SCREENSHOT"},{"detailStatus":"PENDING"},
+                       {"revisionType":"제정"},{"versionConflict":True},{"previousSeq":e["seq"]},{"noticeNo":""}]:
+            self.assertFalse(monitor.confirmed_amendment({**e,**update}))
+
     def test_reason_survives_missing_old_body(self):
         ch={"code":STANDARD["code"],"title":STANDARD["title"],"previousSeq":"1","seq":"2"}
         with patch.object(monitor,"fetch_version_detail",side_effect=[None,{"body":[],"reason":"공식 제·개정이유"}]), patch.object(monitor,"fetch_revision_reason") as fallback:

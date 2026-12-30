@@ -2,8 +2,9 @@
   "use strict";
   const STATUS = Object.freeze({
     FOUND: ["ok", "조회 확인"],
-    REVIEW: ["warn", "원문 대조"],
-    NOT_FOUND: ["warn", "확인 필요"],
+    REVIEW: ["neutral", "조회 보류"],
+    AMENDED: ["change", "개정"],
+    NOT_FOUND: ["warn", "일치 문서 미조회"],
     ERROR: ["error", "조회 오류"],
     SKIPPED: ["neutral", "미조회"],
   });
@@ -26,8 +27,52 @@
     } catch { /* missing or invalid URL */ }
     return /^\d{10,20}$/.test(String(seq || "")) ? OFFICIAL_BASE + seq : "";
   }
+  function deduplicateReason(reason) {
+    const lines = String(reason || "").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    for (let width=1; width<=Math.floor(lines.length/2); width++) {
+      if (lines.length % width===0 && lines.every((line,i)=>line===lines[i%width])) return lines.slice(0,width).join("\n");
+    }
+    return lines.join("\n");
+  }
+  function detailPreviewNotice(event) {
+    if (event.detailStatus==="PENDING") return "상세 조문 조회 대기";
+    if (!event.detail?.length) return "";
+    const count=event.detailCount>event.detail.length ? "전체 변경 구간 "+event.detailCount+"개 중 "+event.detail.length+"개 표시. " : "";
+    return count+"일부 조문 변경 구간 미리보기입니다. 변경 조문 전체 목록이 아니며, 공식 원문에서 전체 내용을 확인하세요.";
+  }
   function reasonUrl(seq) {
     return /^\d{10,20}$/.test(String(seq || "")) ? "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq="+seq+"&chrClsCd=&urlMode=admRulRvsInfoR" : "";
+  }
+  const eventKey=e=>String(e.code||"")+":"+String(e.seq||"");
+  function confirmedAmendment(e) {
+    return !!(e.kind==="VERSION_CHANGE" && !e.versionConflict && e.seq && e.previousSeq && e.seq!==e.previousSeq &&
+      e.noticeNo && e.effectiveDate && String(e.revisionType||"").includes("개정") &&
+      e.reasonStatus==="CONFIRMED" && ["OFFICIAL_API","OFFICIAL_PAGE"].includes(e.reasonSource) &&
+      e.officialReason && ["COMPARED","NO_TEXT_DIFF"].includes(e.detailStatus));
+  }
+  function recordAmendments(record) {
+    return (record?.dailyAmendments || [...(record?.changes||[]),...(record?.detailUpdates||[])]).filter(confirmedAmendment);
+  }
+  function decorateRecords(records) {
+    // Migrate the presentation of old logs without modifying historical evidence.
+    // For each date retain only first-confirmed versions up to that run, not yesterday's events.
+    const dates=new Map(), days=new Map(), output=[];
+    let mostRecentDay="";
+    for(const record of [...records].reverse()) {
+      const day=record.date||"";
+      const today=days.get(day)||new Map();
+      const events=[...(record.changes||[]),...(record.detailUpdates||[]),...(record.dailyAmendments||[])].filter(confirmedAmendment);
+      for(const e of events) {
+        const key=eventKey(e);
+        if(!dates.has(key))dates.set(key,e.confirmedDate||day);
+        if(dates.get(key)===day)today.set(key,e);
+      }
+      days.set(day,today);
+      const priorDate=day!==mostRecentDay?mostRecentDay:output.at(-1)?.comparisonDate||"";
+      output.push({...record,comparisonDate:record.comparisonDate??priorDate,dailyAmendments:[...today.values()]});
+      if(day)mostRecentDay=day;
+    }
+    return output.reverse();
   }
   function build(nfpc, nftc, snapshot, record) {
     const table = {...snapshot?.nfpc, ...snapshot?.nftc};
@@ -35,13 +80,14 @@
     for (const row of Object.values(table)) {
       if (row?.status === "FOUND" && row.seq) repeated.set(String(row.seq), (repeated.get(String(row.seq)) || 0) + 1);
     }
+    const amended = new Map(recordAmendments(record).map(e=>[e.code,e]));
     const reviews = new Map((record?.checks || []).filter(x => x.kind === "REVIEW").map(x => [x.code,x]));
     return [["nfpc", nfpc], ["nftc", nftc]].flatMap(([family, standards]) =>
       standards.map(def => {
         const row = table[def.code] || {};
         const duplicate = row.status === "FOUND" && (repeated.get(String(row.seq)) || 0) > 1;
         const verified = row.status === "FOUND" && row.identityVerified === true && !!official(row.htmlUrl, row.seq) && !duplicate;
-        const status = duplicate ? "NOT_FOUND" : verified ? (reviews.has(def.code) || row.versionConflict ? "REVIEW" : "FOUND") :
+        const status = duplicate ? "NOT_FOUND" : verified ? (reviews.has(def.code) || row.versionConflict ? "REVIEW" : amended.get(def.code)?.seq===row.seq ? "AMENDED" : "FOUND") :
           row.status === "ERROR" || row.status === "SKIPPED" ? row.status : "NOT_FOUND";
         const reference = REFERENCE[def.code] || "";
         const source = verified && !row.versionConflict ? official(row.htmlUrl, row.seq) : "";
@@ -56,34 +102,35 @@
   function filter(rows, family, status, query) {
     const q = keyText(query);
     return rows.filter(row => (family === "all" || row.family === family) &&
-      (status === "all" || (status === "attention" ? row.status !== "FOUND" : status === "FOUND" ? row.verified : row.status === status)) &&
+      (status === "all" || (status === "attention" ? !(["FOUND","AMENDED"].includes(row.status)) : status === "FOUND" ? row.verified : row.status === status)) &&
       (!q || [row.code,row.title,row.query].some(term => keyText(term).includes(q))));
   }
   function recordInfo(record) {
     const current = Array.isArray(record?.checks);
     const totals = Object.values(record?.stats || {});
     const missed = totals.reduce((n,s) => n + (s.error || 0) + (s.notFound || 0) + (s.skipped || 0),0);
-    const changes = current ? (record.changes || []).filter(e=>e.kind === "VERSION_CHANGE").length : null;
-    const reviews = current ? record.checks.filter(e=>e.kind === "REVIEW").length + (record.pendingDetailCount || 0) : 0;
-    const label = missed || reviews ? ["warn", "확인 필요"] : record?.newStandards?.length ? ["change","신규 기준"] : changes > 0 ? ["change", "신규 버전 감지"] :
-      current ? ["ok", "변경 미감지"] : ["neutral", "이전 방식"];
+    const changes = current ? recordAmendments(record).length : null;
+    const reviewCodes=current ? record.checks.filter(e=>e.kind==="REVIEW").map(e=>e.code) : [];
+    const reviews = Array.isArray(record?.pendingDetailCodes) ? new Set([...reviewCodes,...record.pendingDetailCodes]).size : reviewCodes.length+(record?.pendingDetailCount||0);
+    const label = changes > 0 ? ["change","개정"] : current ? (missed ? ["neutral","조회 미완료"] : ["ok","신규 개정 미감지"]) : ["neutral","이전 방식"];
     return {current, missed, changes, reviews, label};
   }
   function overview(rows, latest, lastRun, now = Date.now()) {
     const found = rows.filter(x=>x.verified).length;
-    const attention = rows.filter(x=>x.status !== "FOUND").length;
+    const attention = rows.filter(x=>!["FOUND","AMENDED"].includes(x.status)).length;
     const info = recordInfo(latest);
     const ts = Date.parse(lastRun || latest?.checkedAt || "");
     const stale = !Number.isFinite(ts) || now - ts > 36 * 3600000;
     const percent = rows.length ? Math.floor(100 * found / rows.length) : null;
-    const lead = !latest ? "점검 이력을 확인할 수 없습니다." : latest.pendingDetailCount > 0 ? "개정 전·후 조문 대조 대기 "+latest.pendingDetailCount+"건이 있습니다." : latest.newStandards?.length ? "신규 기준 "+latest.newStandards.length+"개를 감시목록에 등록했습니다." : attention ?
-      "최근 점검에서 확인이 필요한 기준 " + attention + "건이 있습니다." : info.changes > 0 ?
-      "신규 버전 " + info.changes + "건이 감지됐습니다. 원문에서 개정 내용을 확인하세요." : info.current ?
-      "확인된 기준에서 공식 문서 버전 변경이 감지되지 않았습니다." : "최근 점검은 이전 방식으로 기록됐습니다.";
+    const lead = !latest ? "점검 이력을 불러오지 못했습니다." : info.current ?
+      (info.changes>0 ? "전일 대비 신규 개정 "+info.changes+"건" : "전일 대비 신규 개정 미감지")+
+      (latest.comparisonDate ? " · 비교 기준 "+latest.comparisonDate : "")+
+      (attention || latest.pendingDetailCount ? " · 별도 조회 보류는 개정 집계에서 제외됩니다." : "") :
+      "최근 점검은 이전 방식으로 기록됐습니다.";
     return {found, attention, percent, label:(stale && latest ? "점검 기록이 36시간 이상 갱신되지 않았습니다. " : "")+lead,
-      warning:!latest || stale || attention > 0 || info.missed > 0 || info.reviews > 0, changes:info.changes};
+      warning:!latest || stale || info.missed > 0, changes:info.changes};
   }
-  root.FireModel = {STATUS, official, reasonUrl, build, filter, codeText, dateText, recordInfo, overview};
+  root.FireModel = {STATUS, official, reasonUrl, deduplicateReason, detailPreviewNotice, eventKey, confirmedAmendment, recordAmendments, decorateRecords, build, filter, codeText, dateText, recordInfo, overview};
   if (typeof module !== "undefined") module.exports = root.FireModel;
 })(globalThis);
 
