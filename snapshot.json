@@ -1103,14 +1103,25 @@
       "status": "FOUND",
       "identityVerified": true,
       "checkedAt": "2026-12-30T01:31:43+09:00",
-      "error": "",
+      "error": "2026.12.24 버전을 앞서 감지했으나 2022.12.01 제정본이 다시 조회되었습니다. 최신본 확인 필요이며 개정 건수에서 제외합니다.",
       "seq": "2100000216276",
       "noticeNo": "2022-239",
       "announceDate": "2022.12.01",
       "effectiveDate": "2022.12.01",
       "revisionType": "제정",
       "htmlUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216276",
-      "sourceHash": "fdda7c50f1a02a289e53b02af66468483859d02a6870e9649ea1855b6d8459f1"
+      "sourceHash": "fdda7c50f1a02a289e53b02af66468483859d02a6870e9649ea1855b6d8459f1",
+      "versionConflict": true,
+      "lastVerified": {
+        "noticeNo": "2026-68",
+        "announceDate": "2026.12.24",
+        "effectiveDate": "2026.12.24",
+        "revisionType": "일부개정",
+        "seq": "2100000290482",
+        "sourceHash": "001cedf829e26ef651722751ab00c8ae938ace770464d0071aa169a3044fb03f",
+        "checkedAt": "2026-12-29T03:59:08+09:00",
+        "htmlUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290482"
+      }
     },
     "NFTC_602": {
       "code": "NFTC_602",
