@@ -50,7 +50,7 @@ function renderRegistry() {
 function renderHistory() {
   $("logList").innerHTML=state.records.slice(0,state.visibleLogs).map((record,i)=>{
     const info=M.recordInfo(record);
-    const brief=info.current ? "버전 변경 "+info.changes+"건 · 조회 미확인 "+info.missed+"건 · 원문 대조 "+info.reviews+"건" :
+    const brief=info.current ? "신규 버전 감지 "+info.changes+"건 · 조회 미확인 "+info.missed+"건 · 원문 대조 "+info.reviews+"건" :
       info.missed ? "조회 미확인 "+info.missed+"건 · 이전 점검 기록" : "이전 점검 기록";
     return '<button type="button" class="log-item" data-run="'+i+'"><span><strong>'+esc(record.checkedAt ? M.dateText(record.checkedAt) : record.date || "날짜 미기록")+
       '</strong>'+badge(info.label)+'<span class="subline">'+esc(brief)+'</span></span>'+chev+'</button>';
@@ -86,16 +86,27 @@ function showRecord(i) {
   const r=state.records[i];
   if (!r) return;
   const info=M.recordInfo(r);
+  const pending=Object.values(state.log?.pendingDetails || {});
   const entries=[...(r.changes || []),...(r.detailUpdates || []),...(r.checks || [])];
+  // Display earlier still-pending candidates on the latest record without duplicating this run's events.
+  if (i===0) for (const e of pending) if (!entries.some(x=>x.code===e.code && x.seq===e.seq && x.kind===e.kind)) entries.push(e);
+
   const items=entries.map(e=>{
-    const tag=e.kind==="VERSION_CHANGE" ? badge(["change","공식 버전 변경"]) : e.kind==="REVIEW" ?
+    const tag=e.versionConflict ? badge(["warn","구버전 재조회 · 개정 아님"]) : e.kind==="VERSION_CHANGE" ? badge(e.officialReason ? ["change",e.reasonSource==="USER_SCREENSHOT" ? "제·개정이유 일부 확인" : "제·개정이유 확인"] : ["warn","신규 버전 감지 · 원문 대기"]) : e.kind==="REVIEW" ?
       statusBadge("REVIEW") : e.kind==="LOOKUP" ? statusBadge(e.status) : e.kind==="NEW_STANDARD" ? badge(["change","신규 기준"]) : badge(["neutral","이전 방식 감지"]);
     const link=e.kind==="VERSION_CHANGE" || e.kind==="REVIEW" || e.kind==="NEW_STANDARD" ? officialButton(M.official(e.url),"공식 원문") : "";
-    const oldLink=officialButton(M.official(e.previousUrl,e.previousSeq),"개정 전 원문");
+    const oldLink=officialButton(M.official(e.previousUrl,e.previousSeq),e.versionConflict ? "앞서 감지된 버전" : "개정 전 원문");
+    const reasonLink=e.kind==="VERSION_CHANGE" ? officialButton(M.reasonUrl(e.seq),"제·개정이유 공식 원문") : "";
+    const reasonLabel=e.reasonSource==="USER_SCREENSHOT" ? "제·개정이유 및 주요내용 (공식 화면에서 확인된 범위)" : "공식 제·개정이유 및 주요내용";
+    const reasonBlock=e.officialReason ? '<div class="note" style="white-space:pre-wrap"><strong>'+esc(reasonLabel)+'</strong><p>'+esc(e.officialReason)+'</p></div>' :
+      e.kind==="VERSION_CHANGE" ? notice("공식 제·개정이유 조회 대기. 아래 공식 원문에서 확인할 수 있습니다.") : "";
+    const dateLabel=e.versionConflict ? "재조회된 구버전 시행일" : "시행일";
+    const dateText=e.previousEffectiveDate && e.effectiveDate && !e.versionConflict ? esc(e.previousEffectiveDate)+" → "+esc(e.effectiveDate) : esc(e.effectiveDate);
+
     const diff=(e.detail||[]).map(x=>'<div class="note" style="white-space:pre-wrap"><strong>'+esc(x.type)+'</strong><p>개정 전: '+esc(x.before)+'</p><p>개정 후: '+esc(x.after)+'</p></div>').join("");
     const detailNote=e.detailStatus==="PENDING" ? notice("상세 조문 조회 대기") : e.detailCount>12 ? notice("전체 변경 구간 "+e.detailCount+"건 중 12건 표시. 원문에서 확인하세요.") : "";
     return '<li><span class="code">'+esc(M.codeText(e.code))+'</span> '+tag+'<strong>'+esc(e.title)+'</strong>'+
-      (e.effectiveDate ? '<p>시행 '+esc(e.effectiveDate)+'</p>' : '')+(e.reason ? '<p>'+esc(e.reason)+'</p>' : '')+detailNote+diff+oldLink+link+'</li>';
+      (e.effectiveDate ? '<p>'+dateLabel+' '+dateText+'</p>' : '')+(e.noticeNo ? '<p>발령번호 '+esc(e.noticeNo)+'</p>' : '')+reasonBlock+(e.reason ? '<p>'+esc(e.reason)+'</p>' : '')+detailNote+diff+oldLink+link+reasonLink+'</li>';
   }).join("");
   const body=(info.current && r.summary ? '<p class="subline">'+esc(r.summary)+'</p>' :
     notice("이전 점검 기록입니다. 검색 응답 변화가 개정 감지에 포함됐을 수 있습니다."))+
@@ -157,3 +168,4 @@ async function init() {
   renderOverview();renderRegistry();renderHistory();
 }
 init();
+
