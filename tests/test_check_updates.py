@@ -45,6 +45,37 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(monitor.diff_changed(dict(prev, identityVerified=False), cur), ("", []))
         self.assertEqual(monitor.build_snapshot(STANDARD, dict(B, id="4"))["sourceHash"], prev["sourceHash"])
 
+    def test_old_version_not_new_amendment_and_high_water_mark_preserved(self):
+        old = monitor.build_snapshot(STANDARD, B)
+        new = monitor.build_snapshot(STANDARD, C)
+        self.assertEqual(monitor.diff_changed(new,old)[0],"ROLLBACK")
+        with patch.object(monitor,"batch_catalog",return_value=[]), patch.object(monitor,"discover_standards",return_value=([STANDARD],[])), patch.object(monitor,"collect_scope",return_value={STANDARD["code"]:old}), patch.object(monitor,"load_json",return_value={"items":[STANDARD]}):
+            latest,changes,checks,stats=monitor.process_scope("NFTC","unused",{STANDARD["code"]:new})
+        self.assertEqual(changes,[])
+        self.assertTrue(checks[0]["versionConflict"])
+        self.assertEqual(stats["review"],1)
+        self.assertEqual(monitor.last_verified(latest[STANDARD["code"]])["seq"],new["seq"])
+        self.assertEqual(monitor.diff_changed(latest[STANDARD["code"]],new)[0],"")
+
+    def test_public_reason_checks_exact_version_metadata_and_contents(self):
+        change={"code":"NFPC_607","title":"전기저장시설의 화재안전성능기준","noticeNo":"2026-36","effectiveDate":"2026.12.24","seq":"2100000290710"}
+        source="<h1>전기저장시설의 화재안전성능기준(NFPC 607)</h1><p>[시행 2026. 12. 24.] [소방청고시 제2026-36호]</p><h2>제정·개정이유</h2><p>◇ 제 · 개정 이유</p><p>무정전전원공급장치가 추가되어 관련 시설 기준을 명확하게 규정하고자 함.</p><p>◇ 주요내용</p><p>전기저장시설 분류 조정(제2조)</p>"
+        result=monitor.parse_revision_reason(source,change)
+        self.assertIn("무정전전원공급장치",result)
+        self.assertIn("주요내용",result)
+        for wrong in [source.replace("2026-36","2026-25"),source.replace("NFPC 607","NFPC 607A"),source.replace("12. 24.","05. 04."),source.split("◇")[0]]:
+            self.assertEqual(monitor.parse_revision_reason(wrong,change),"")
+        self.assertIn("urlMode=admRulRvsInfoR",monitor.revision_reason_url(change["seq"]))
+
+    def test_reason_survives_missing_old_body(self):
+        ch={"code":STANDARD["code"],"title":STANDARD["title"],"previousSeq":"1","seq":"2"}
+        with patch.object(monitor,"fetch_version_detail",side_effect=[None,{"body":[],"reason":"공식 제·개정이유"}]), patch.object(monitor,"fetch_revision_reason") as fallback:
+            result=monitor.enrich_change(ch)
+        self.assertEqual(result["detailStatus"],"PENDING")
+        self.assertEqual(result["reasonStatus"],"CONFIRMED")
+        self.assertEqual(result["officialReason"],"공식 제·개정이유")
+        fallback.assert_not_called()
+
     def test_unmatched_query_no_success(self):
         with patch.object(monitor.time, "sleep"), patch.object(monitor,"http_get_json",return_value={"AdmRulSearch":{"admrul":[A]}}):
             self.assertEqual(monitor.fetch_standard(STANDARD)["status"], "NOT_FOUND")
@@ -169,3 +200,4 @@ class MonitorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
