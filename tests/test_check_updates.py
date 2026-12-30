@@ -67,6 +67,15 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(monitor.parse_revision_reason(wrong,change),"")
         self.assertIn("urlMode=admRulRvsInfoR",monitor.revision_reason_url(change["seq"]))
 
+    def test_alternate_api_detail_envelope_without_trusting_error_response(self):
+        payload={"admRul":{"행정규칙기본정보":{"행정규칙일련번호":B["행정규칙일련번호"],"행정규칙명":B["행정규칙명"]},"조문내용":"1. 기준 10m","제개정이유내용":"개정 사유"}}
+        with patch.object(monitor,"http_get_json",return_value=payload):
+            result=monitor.fetch_version_detail(B["행정규칙일련번호"],STANDARD)
+        self.assertEqual(result["body"],["1. 기준 10m"])
+        self.assertEqual(result["reason"],"개정 사유")
+        with patch.object(monitor,"http_get_json",return_value={"result":"사용자 검증 실패"}):
+            self.assertIsNone(monitor.fetch_version_detail(B["행정규칙일련번호"],STANDARD))
+    
     def test_reason_survives_missing_old_body(self):
         ch={"code":STANDARD["code"],"title":STANDARD["title"],"previousSeq":"1","seq":"2"}
         with patch.object(monitor,"fetch_version_detail",side_effect=[None,{"body":[],"reason":"공식 제·개정이유"}]), patch.object(monitor,"fetch_revision_reason") as fallback:
