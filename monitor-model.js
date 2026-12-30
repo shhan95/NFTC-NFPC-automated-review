@@ -26,6 +26,9 @@
     } catch { /* missing or invalid URL */ }
     return /^\d{10,20}$/.test(String(seq || "")) ? OFFICIAL_BASE + seq : "";
   }
+  function reasonUrl(seq) {
+    return /^\d{10,20}$/.test(String(seq || "")) ? "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq="+seq+"&chrClsCd=&urlMode=admRulRvsInfoR" : "";
+  }
   function build(nfpc, nftc, snapshot, record) {
     const table = {...snapshot?.nfpc, ...snapshot?.nftc};
     const repeated = new Map();
@@ -38,16 +41,16 @@
         const row = table[def.code] || {};
         const duplicate = row.status === "FOUND" && (repeated.get(String(row.seq)) || 0) > 1;
         const verified = row.status === "FOUND" && row.identityVerified === true && !!official(row.htmlUrl, row.seq) && !duplicate;
-        const status = duplicate ? "NOT_FOUND" : verified ? (reviews.has(def.code) ? "REVIEW" : "FOUND") :
+        const status = duplicate ? "NOT_FOUND" : verified ? (reviews.has(def.code) || row.versionConflict ? "REVIEW" : "FOUND") :
           row.status === "ERROR" || row.status === "SKIPPED" ? row.status : "NOT_FOUND";
         const reference = REFERENCE[def.code] || "";
-        const source = verified ? official(row.htmlUrl, row.seq) : "";
+        const source = verified && !row.versionConflict ? official(row.htmlUrl, row.seq) : "";
         const prior = row.lastVerified && official(row.lastVerified.htmlUrl, row.lastVerified.seq) ? row.lastVerified : null;
         const reason = duplicate ? "서로 다른 기준 번호가 같은 문서에 연결되어 해당 조회 결과를 사용하지 않습니다." :
           row.error || reviews.get(def.code)?.reason || (!verified && row.status === "FOUND" ? "기준 번호 재검증이 필요합니다." : "");
         return {family, code:def.code, title:def.title, query:def.query, status, verified, source, prior, reference,
-          checkedAt:row.checkedAt, reason, effectiveDate:verified ? row.effectiveDate : "",
-          announceDate:verified ? row.announceDate : "", noticeNo:verified ? row.noticeNo : "", revisionType:verified ? row.revisionType : ""};
+          checkedAt:row.checkedAt, reason, effectiveDate:verified && !row.versionConflict ? row.effectiveDate : "",
+          announceDate:verified && !row.versionConflict ? row.announceDate : "", noticeNo:verified && !row.versionConflict ? row.noticeNo : "", revisionType:verified && !row.versionConflict ? row.revisionType : ""};
       }));
   }
   function filter(rows, family, status, query) {
@@ -62,7 +65,7 @@
     const missed = totals.reduce((n,s) => n + (s.error || 0) + (s.notFound || 0) + (s.skipped || 0),0);
     const changes = current ? (record.changes || []).filter(e=>e.kind === "VERSION_CHANGE").length : null;
     const reviews = current ? record.checks.filter(e=>e.kind === "REVIEW").length + (record.pendingDetailCount || 0) : 0;
-    const label = missed || reviews ? ["warn", "확인 필요"] : record?.newStandards?.length ? ["change","신규 기준"] : changes > 0 ? ["change", "버전 변경"] :
+    const label = missed || reviews ? ["warn", "확인 필요"] : record?.newStandards?.length ? ["change","신규 기준"] : changes > 0 ? ["change", "신규 버전 감지"] :
       current ? ["ok", "변경 미감지"] : ["neutral", "이전 방식"];
     return {current, missed, changes, reviews, label};
   }
@@ -75,11 +78,12 @@
     const percent = rows.length ? Math.floor(100 * found / rows.length) : null;
     const lead = !latest ? "점검 이력을 확인할 수 없습니다." : latest.pendingDetailCount > 0 ? "개정 전·후 조문 대조 대기 "+latest.pendingDetailCount+"건이 있습니다." : latest.newStandards?.length ? "신규 기준 "+latest.newStandards.length+"개를 감시목록에 등록했습니다." : attention ?
       "최근 점검에서 확인이 필요한 기준 " + attention + "건이 있습니다." : info.changes > 0 ?
-      "공식 문서 버전 변경 " + info.changes + "건이 감지됐습니다." : info.current ?
+      "신규 버전 " + info.changes + "건이 감지됐습니다. 원문에서 개정 내용을 확인하세요." : info.current ?
       "확인된 기준에서 공식 문서 버전 변경이 감지되지 않았습니다." : "최근 점검은 이전 방식으로 기록됐습니다.";
     return {found, attention, percent, label:(stale && latest ? "점검 기록이 36시간 이상 갱신되지 않았습니다. " : "")+lead,
       warning:!latest || stale || attention > 0 || info.missed > 0 || info.reviews > 0, changes:info.changes};
   }
-  root.FireModel = {STATUS, official, build, filter, codeText, dateText, recordInfo, overview};
+  root.FireModel = {STATUS, official, reasonUrl, build, filter, codeText, dateText, recordInfo, overview};
   if (typeof module !== "undefined") module.exports = root.FireModel;
 })(globalThis);
+
