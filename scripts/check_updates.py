@@ -91,9 +91,15 @@ def http_get_json(url: str, params: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 if not isinstance(parsed, dict):
                     raise ValueError("Not an object")
                 # Provider error envelopes often return HTTP 200. Do not count those as successful requests.
-                keys = ("AdmRulSearch", "admrulSearch") if url == LAW_SEARCH_URL else ("AdmRul", "admrul")
-                if not any(isinstance(parsed.get(k), dict) for k in keys):
-                    raise ValueError("Unexpected provider response")
+                if url == LAW_SEARCH_URL:
+                    if not any(isinstance(parsed.get(k),dict) for k in ("AdmRulSearch","admrulSearch")):
+                        raise ValueError("Unexpected provider search response")
+                else:
+                    # The public service does not guarantee one JSON wrapper spelling.
+                    # Accept only a response carrying documented identity fields; the caller
+                    # must still check the exact requested seq and standard identity.
+                    if not find_values(parsed,"행정규칙일련번호") or not find_values(parsed,"행정규칙명"):
+                        raise ValueError("Missing provider detail identity")
                 CONSECUTIVE_ERRORS = 0
                 LAST_ERROR = ""
                 return parsed
@@ -312,7 +318,8 @@ def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, An
     if not re.fullmatch(r"[0-9]+", str(seq or "")):
         return None
     payload = http_get_json(LAW_SERVICE_URL, {"OC":LAWGO_OC, "target":"admrul", "type":"JSON", "ID":seq})
-    doc = (payload or {}).get("AdmRul") or (payload or {}).get("admrul")
+    # Search the entire response, then validate exact identity before using any text.
+    doc = payload
     if not isinstance(doc, dict):
         return None
     ids = {str(x).strip() for x in find_values(doc, "행정규칙일련번호") if isinstance(x,(str,int))}
