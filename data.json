@@ -1,6 +1,62 @@
 {
-  "lastRun": "2026-12-31T16:57:08+09:00",
+  "lastRun": "2027-01-01T01:23:35+09:00",
   "records": [
+    {
+      "date": "2027-01-01",
+      "checkedAt": "2027-01-01T01:23:35+09:00",
+      "scope": "NFPC/NFTC",
+      "result": "신규 개정 미감지",
+      "summary": "조회 82/82 · 미조회 0 · 전일 대비 개정 0건 · 이번 조회 신규 확인 0건 · 비교 기준 2026-12-31 · 조회 보류 1 · 상세 대기 0",
+      "stats": {
+        "nfpc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 1,
+          "reusedToday": 0
+        },
+        "nftc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0,
+          "reusedToday": 0
+        }
+      },
+      "changes": [],
+      "comparisonDate": "2026-12-31",
+      "dailyAmendments": [],
+      "newAmendments": [],
+      "pendingDetailCodes": [],
+      "checks": [
+        {
+          "scope": "NFPC",
+          "code": "NFPC_607",
+          "title": "전기저장시설의 화재안전성능기준",
+          "status": "FOUND",
+          "revisionType": "일부개정",
+          "announceDate": "2026.12.24",
+          "effectiveDate": "2026.12.24",
+          "noticeNo": "2026-36",
+          "changedFields": [
+            "sourceHash"
+          ],
+          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290710",
+          "kind": "REVIEW",
+          "reason": "검색 결과가 달라져 공식 원문 대조가 필요합니다. 개정으로 집계하지 않았습니다."
+        }
+      ],
+      "detailUpdates": [],
+      "newStandards": [],
+      "pendingDetailCount": 0,
+      "reusedToday": 0
+    },
     {
       "date": "2026-12-31",
       "checkedAt": "2026-12-31T16:57:08+09:00",
