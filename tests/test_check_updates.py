@@ -240,6 +240,59 @@ class MonitorTests(unittest.TestCase):
                 monitor.collect_scope("NFTC",[STANDARD],[],{STANDARD["code"]:row})
             api.assert_called_once()
 
+    def test_official_505_hint_requires_exact_code_notice_date_and_body(self):
+        std={"code":"NFTC_505","title":"무선통신보조설비의 화재안전기술기준"}
+        hint=monitor.OFFICIAL_VERSION_HINTS[std["code"]]
+        old=monitor.build_snapshot(std,{"행정규칙명":std["title"],"행정규칙일련번호":"2100000216276",
+                "발령번호":"2022-239","발령일자":"20221201","시행일자":"20221201","제개정구분명":"제정"})
+        header={"행정규칙명":std["title"]+" (NFTC 505)","행정규칙일련번호":hint["seq"],
+                "발령번호":"제2026-68호","발령일자":"20261224","시행일자":"20261224","제개정구분명":"일부개정"}
+        def official(h=header,body="2.2.1.3 변경 내용"):
+            return {"admRul":{"행정규칙기본정보":h,"조문내용":body,"제개정이유내용":"공식 개정 이유"}}
+        with patch.object(monitor,"http_get_json",return_value=official()):
+            row=monitor.recover_official_version(std,old)
+        self.assertEqual(row["seq"],hint["seq"])
+        self.assertTrue(row["officialVersionHintVerified"])
+        self.assertEqual(row["catalogSeq"],old["seq"])
+        for bad in (dict(header,발령번호="2026-69"),dict(header,시행일자="20261225"),
+                    dict(header,행정규칙명=std["title"]),dict(header,행정규칙일련번호=hint["aliases"][0])):
+            with patch.object(monitor,"http_get_json",return_value=official(bad)):
+                self.assertEqual(monitor.recover_official_version(std,old),old)
+        with patch.object(monitor,"http_get_json",return_value=official(body="")):
+            self.assertEqual(monitor.recover_official_version(std,old),old)
+        later=dict(old,seq="2100000291999",announceDate="2026.12.30",effectiveDate="2026.12.30")
+        with patch.object(monitor,"http_get_json") as lookup:
+            self.assertEqual(monitor.recover_official_version(std,later),later)
+            lookup.assert_not_called()
+
+    def test_505_alias_keeps_previous_body_and_alerts_once_only_after_verified(self):
+        hint=monitor.OFFICIAL_VERSION_HINTS["NFTC_505"]
+        code="NFTC_505"; title="무선통신보조설비의 화재안전기술기준"
+        key=f"{code}:{hint['aliases'][0]}"
+        target=f"{code}:{hint['seq']}"
+        pending={key:{"code":code,"scope":"NFTC","title":title,"status":"FOUND","kind":"VERSION_CHANGE",
+                       "seq":hint["aliases"][0],"previousSeq":"2100000216276","detailStatus":"PENDING","reasonStatus":"PENDING",
+                       **{f:hint[f] for f in ("noticeNo","announceDate","effectiveDate","revisionType")}}}
+        previous=dict(pending[key],identityVerified=True)
+        row=dict(previous,seq=hint["seq"],officialVersionHintVerified=True)
+        self.assertEqual(monitor.diff_changed(previous,row),("",[]))
+        monitor.reconcile_official_pending(pending,{code:dict(row,noticeNo="2026-99")})
+        self.assertIn(key,pending)
+        monitor.reconcile_official_pending(pending,{code:row})
+        self.assertNotIn(key,pending)
+        event=pending[target]
+        self.assertEqual(event["previousSeq"],"2100000216276")
+        self.assertEqual(event["priorCandidateSeq"],hint["aliases"][0])
+        data={"records":[{"date":"2026-12-29","changes":[previous]}]}
+        self.assertEqual(monitor.daily_amendments(data,[event],"2026-12-31")[1],[])
+        event.update(reasonStatus="CONFIRMED",reasonSource="OFFICIAL_API",officialReason="공식 이유",detailStatus="COMPARED")
+        daily,new,_=monitor.daily_amendments(data,[event],"2026-12-31")
+        self.assertEqual(len(new),1)
+        self.assertEqual(new[0]["detectedDate"],"2026-12-29")
+        self.assertEqual(new[0]["confirmedDate"],"2026-12-31")
+        self.assertEqual(monitor.daily_amendments(data,[event],"2026-12-31")[1],[])
+        self.assertEqual(monitor.daily_amendments(data,[event],"2027-01-01")[1],[])
+
     def test_main_retains_same_day_history_and_pending_detail(self):
         import tempfile, os, json
         from pathlib import Path

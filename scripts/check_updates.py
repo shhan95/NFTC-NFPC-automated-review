@@ -326,6 +326,41 @@ def deduplicate_reason(reason: str) -> str:
     return "\n".join(lines)
 
 
+# Independently observed in the official law.go.kr fire-standards collection.
+# This is a candidate lookup route, not evidence of an amendment by itself.
+# Never use it for another notice/edition or to override a newer search result.
+OFFICIAL_VERSION_HINTS = {
+    "NFTC_505": {
+        "seq": "2100000290944", "aliases": ("2100000290482",),
+        "noticeNo": "2026-68", "announceDate": "2026.12.24",
+        "effectiveDate": "2026.12.24", "revisionType": "일부개정",
+    },
+}
+
+
+def detail_identity_metadata(doc: Dict[str, Any], std: Dict[str, Any]) -> Dict[str, Any]:
+    # Read only the official header. Statutory prose may refer to unrelated notices.
+    for header in find_values(doc, "행정규칙기본정보"):
+        if not isinstance(header, dict):
+            continue
+        title, codes = title_identity(header)
+        if title != title_identity({"행정규칙명": std["title"]})[0] or codes != {std["code"]}:
+            continue
+        def date(key):
+            raw = str(header.get(key) or "").strip()
+            digits = re.sub(r"[^0-9]", "", raw)
+            return normalize_date(digits) if len(digits) == 8 else ""
+        notice = str(header.get("발령번호") or header.get("공포번호") or "").strip()
+        notice_match = re.fullmatch(r"(?:제\s*)?(\d{4}-\d+)(?:호)?", notice)
+        return {
+            "noticeNo": notice_match[1] if notice_match else "",
+            "announceDate": date("발령일자") or date("공포일자"),
+            "effectiveDate": date("시행일자"),
+            "revisionType": str(header.get("제개정구분명") or header.get("제개정구분") or ""),
+        }
+    return {}
+
+
 def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if not re.fullmatch(r"[0-9]+", str(seq or "")):
         return None
@@ -350,7 +385,7 @@ def fetch_version_detail(seq: str, std: Dict[str, Any]) -> Optional[Dict[str, An
     for key in ("제개정이유내용", "제개정이유", "개정문내용", "제개정문"):
         for value in find_values(doc,key):
             reasons.extend(text_values(value))
-    return {"body":body, "reason":deduplicate_reason("\n".join(reasons))[:3000]}
+    return {"body":body, "reason":deduplicate_reason("\n".join(reasons))[:3000], "metadata":detail_identity_metadata(doc,std)}
 
 
 def compare_details(before: List[str], after: List[str]) -> List[Dict[str,str]]:
@@ -506,6 +541,35 @@ def older_version(baseline: Dict[str, Any], cur: Dict[str, Any]) -> bool:
     return bool(pairs) and all(b <= a for a,b in pairs) and any(b < a for a,b in pairs)
 
 
+def matches_hint_version(row: Dict[str, Any], hint: Dict[str, Any]) -> bool:
+    return all(row.get(k) == hint[k] for k in ("noticeNo", "announceDate", "effectiveDate")) and row.get("revisionType") in ("", None, hint["revisionType"])
+
+
+def recover_official_version(std: Dict[str, Any], current: Dict[str, Any]) -> Dict[str, Any]:
+    hint = OFFICIAL_VERSION_HINTS.get(std["code"])
+    if not hint or current.get("status") != "FOUND":
+        return current
+    if current.get("seq") == hint["seq"] and matches_hint_version(current, hint):
+        return current
+    # A later/different same-day edition is never replaced by a fixed hint.
+    dates = ("announceDate", "effectiveDate")
+    stale = all(current.get(k) and current[k] <= hint[k] for k in dates) and any(current[k] < hint[k] for k in dates)
+    alias = current.get("seq") in hint["aliases"] and matches_hint_version(current, hint)
+    if not (stale or alias):
+        return current
+    detail = fetch_version_detail(hint["seq"], std)
+    if not detail or not detail.get("body") or not matches_hint_version(detail.get("metadata", {}), hint):
+        return current
+    # Store a real, exact official document lookup, not a guessed replacement.
+    row = build_snapshot(std, {"행정규칙명": std["title"] + " (" + std["code"].replace("_"," ") + ")",
+                               "행정규칙일련번호": hint["seq"], "발령번호": hint["noticeNo"],
+                               "발령일자": hint["announceDate"], "시행일자": hint["effectiveDate"],
+                               "제개정구분명": hint["revisionType"]})
+    row.update(officialVersionHintVerified=True, catalogSeq=current.get("seq",""))
+    print(f"[{std['code']}] 공식 상세 원문으로 검색 지연 버전 보완: {hint['seq']}", flush=True)
+    return row
+
+
 def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[str, List[str]]:
     if cur["status"] != "FOUND":
         return "", []
@@ -516,6 +580,10 @@ def diff_changed(prev: Optional[Dict[str, Any]], cur: Dict[str, Any]) -> Tuple[s
         fields = [k for k in VERSION_FIELDS if (baseline.get(k) or "") != (cur.get(k) or "")]
         if older_version(baseline, cur):
             return "ROLLBACK", ["seq", *fields]
+        hint = OFFICIAL_VERSION_HINTS.get(cur.get("code"))
+        if (hint and not fields and cur.get("seq") == hint["seq"]
+                and baseline.get("seq") in hint["aliases"] and matches_hint_version(cur, hint)):
+            return "", []  # Same notice, confirmed alternate document identifier.
         if fields and cur.get("noticeNo") and cur.get("effectiveDate"):
             return "VERSION_CHANGE", ["seq", *fields]
         return "REVIEW", ["seq"]
@@ -647,7 +715,8 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
     for std in standards:
         code = std["code"]
         prev = prev_scope.get(code)
-        cur = latest[code]
+        cur = recover_official_version(std,latest[code])
+        latest[code] = cur
         stat_key = {"FOUND":"found", "NOT_FOUND":"notFound", "ERROR":"error", "SKIPPED":"skipped"}[cur["status"]]
         stats[stat_key] += 1
         if cur.get("reusedToday"):
@@ -682,6 +751,33 @@ def process_scope(scope: str, standards_file: str, prev_scope: Dict[str, Any]) -
                             "previousUrl":official_url(prior["seq"]), "previousEffectiveDate":prior.get("effectiveDate",""),
                             "previousAnnounceDate":prior.get("announceDate",""), "detailStatus":"PENDING", "reasonStatus":"PENDING"})
     return latest, changes, checks, stats
+
+def reconcile_official_pending(pending: Dict[str, Any], latest: Dict[str, Any]) -> None:
+    # Existing pending entry is the same publication; keep genuine previous edition
+    # and first detection provenance when switching to its independently identified document.
+    for code, hint in OFFICIAL_VERSION_HINTS.items():
+        row = latest.get(code,{})
+        if (row.get("status") != "FOUND" or row.get("seq") != hint["seq"]
+                or not matches_hint_version(row,hint)):
+            continue
+        target = f"{code}:{hint['seq']}"
+        for old_seq in hint["aliases"]:
+            old_key = f"{code}:{old_seq}"
+            old = pending.get(old_key)
+            if not old or not matches_hint_version(old,hint) or old.get("kind") != "VERSION_CHANGE":
+                continue
+            if old.get("previousSeq") in (*hint["aliases"], hint["seq"], "", None):
+                continue
+            if target in pending and pending[target].get("previousSeq") != old.get("previousSeq"):
+                continue  # Conflicting prior edition: do not silently overwrite.
+            corrected = dict(old, seq=hint["seq"], priorCandidateSeq=old_seq, url=official_url(hint["seq"]),
+                             reasonUrl=revision_reason_url(hint["seq"]), detailStatus="PENDING", reasonStatus="PENDING")
+            for field in ("detail","detailCount","officialReason","reasonSource"):
+                corrected.pop(field,None)
+            pending[target] = corrected
+            pending.pop(old_key)
+            print(f"[{code}] 동일 공고의 상세 재조회 번호 보완: {old_seq} -> {hint['seq']}",flush=True)
+
 
 def amendment_key(event: Dict[str, Any]) -> str:
     return f"{event.get('code','')}:{event.get('seq','')}"
@@ -721,7 +817,7 @@ def daily_amendments(data: Dict[str, Any], events: List[Dict[str, Any]], day: st
             key = amendment_key(e)
             date_first = dates.setdefault(key, date)
             if date == day and date_first == day:
-                daily[key] = {**e, "detectedDate": first_seen.get(key) or date, "confirmedDate": day}
+                daily[key] = {**e, "detectedDate": first_seen.get(key) or first_seen.get(f"{e.get('code')}:{e.get('priorCandidateSeq')}") or date, "confirmedDate": day}
     outbox = dict(data.get("notificationOutbox", {}))
     newly = []
     for event in events:
@@ -729,7 +825,7 @@ def daily_amendments(data: Dict[str, Any], events: List[Dict[str, Any]], day: st
             continue
         key = amendment_key(event)
         current = {**event, "officialReason":deduplicate_reason(event["officialReason"]),
-                   "detectedDate":first_seen.get(key) or day, "confirmedDate":day}
+                   "detectedDate":first_seen.get(key) or first_seen.get(f"{event.get('code')}:{event.get('priorCandidateSeq')}") or day, "confirmedDate":day}
         if key not in dates:
             dates[key] = day
             newly.append(current)
@@ -822,6 +918,7 @@ def main() -> None:
     detail_updates = []
     new_events = {f"{c['code']}:{c['seq']}":c for c in all_changes}
     pending.update(new_events)
+    reconcile_official_pending(pending,{**nfpc_latest,**nftc_latest})
     CONSECUTIVE_ERRORS = 0
     for key, change in list(pending.items()):
         before = (change.get("detailStatus"),change.get("reasonStatus"),change.get("officialReason"))
