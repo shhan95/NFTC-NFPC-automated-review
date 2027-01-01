@@ -1,6 +1,45 @@
 {
-  "lastRun": "2027-01-01T01:23:35+09:00",
+  "lastRun": "2027-01-02T01:39:41+09:00",
   "records": [
+    {
+      "date": "2027-01-02",
+      "checkedAt": "2027-01-02T01:39:41+09:00",
+      "scope": "NFPC/NFTC",
+      "result": "신규 개정 미감지",
+      "summary": "조회 82/82 · 미조회 0 · 전일 대비 개정 0건 · 이번 조회 신규 확인 0건 · 비교 기준 2027-01-01 · 조회 보류 0 · 상세 대기 0",
+      "stats": {
+        "nfpc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0,
+          "reusedToday": 0
+        },
+        "nftc": {
+          "total": 41,
+          "found": 41,
+          "notFound": 0,
+          "error": 0,
+          "skipped": 0,
+          "changed": 0,
+          "review": 0,
+          "reusedToday": 0
+        }
+      },
+      "changes": [],
+      "comparisonDate": "2027-01-01",
+      "dailyAmendments": [],
+      "newAmendments": [],
+      "pendingDetailCodes": [],
+      "checks": [],
+      "detailUpdates": [],
+      "newStandards": [],
+      "pendingDetailCount": 0,
+      "reusedToday": 0
+    },
     {
       "date": "2027-01-01",
       "checkedAt": "2027-01-01T01:23:35+09:00",
